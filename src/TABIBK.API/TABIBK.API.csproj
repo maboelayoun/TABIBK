@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+	<PropertyGroup>
+		<TargetFramework>net9.0</TargetFramework>
+	</PropertyGroup>
+	<ItemGroup>
+	  <PackageReference Include="Swashbuckle.AspNetCore" Version="10.0.0" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\TABIBK.Application\TABIBK.Application.csproj" />
+		<ProjectReference Include="..\TABIBK.Persistence\TABIBK.Persistence.csproj" />
+		<ProjectReference Include="..\TABIBK.Infrastructure\TABIBK.Infrastructure.csproj" />
+	</ItemGroup>
+</Project>
