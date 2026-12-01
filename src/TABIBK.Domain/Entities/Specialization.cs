@@ -1,0 +1,18 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using TABIBK.Domain.Common;
+
+namespace TABIBK.Domain.Entities
+{
+    public class Specialization:BaseEntity
+    {
+        public string NameAr { get; set; } = string.Empty;
+
+        public string NameEn { get; set; } = string.Empty;
+
+        public bool IsActive { get; set; } = true;
+    }
+}
