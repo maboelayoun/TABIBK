@@ -1,5 +1,20 @@
-namespace TABIBK.Domain.Entities;
-public class Patient {
-    public Guid Id { get; set; } 
-    public string FullName { get; set; } = string.Empty; 
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using TABIBK.Domain.Common;
+
+namespace TABIBK.Domain.Entities
+{
+    public class Patient:BaseEntity
+    {
+        public int UserId { get; set; }
+
+        public User User { get; set; } = null!;
+
+        public DateTime? DateOfBirth { get; set; }
+
+        public string? Gender { get; set; }
+    }
 }
