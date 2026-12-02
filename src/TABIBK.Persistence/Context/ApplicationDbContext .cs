@@ -25,5 +25,23 @@ namespace TABIBK.Persistence.Context
 
         public DbSet<Specialization> Specializations => Set<Specialization>();
 
+        public DbSet<Clinic> Clinics => Set<Clinic>();
+
+        public DbSet<DoctorSchedule> DoctorSchedules => Set<DoctorSchedule>();
+
+        public DbSet<TimeSlot> TimeSlots => Set<TimeSlot>();
+
+        public DbSet<Appointment> Appointments => Set<Appointment>();
+
+        public DbSet<Notification> Notifications => Set<Notification>();
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.ApplyConfigurationsFromAssembly(
+                typeof(ApplicationDbContext).Assembly);
+        }
+
     }
 }
