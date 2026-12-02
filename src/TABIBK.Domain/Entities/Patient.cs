@@ -1,20 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using TABIBK.Domain.Common;
+﻿using TABIBK.Domain.Common;
+using TABIBK.Domain.Entities;
 
-namespace TABIBK.Domain.Entities
+public class Patient : BaseEntity
 {
-    public class Patient:BaseEntity
-    {
-        public int UserId { get; set; }
+    public int UserId { get; set; }
 
-        public User User { get; set; } = null!;
+    public User User { get; set; } = null!;
 
-        public DateTime? DateOfBirth { get; set; }
+    public string FullName { get; set; } = string.Empty;
 
-        public string? Gender { get; set; }
-    }
+    public DateTime? DateOfBirth { get; set; }
+
+    public string? Gender { get; set; }
+
+    public string? MobileNumber { get; set; }
 }

@@ -1,7 +1,13 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<TargetFramework>net9.0</TargetFramework>
 	</PropertyGroup>
+	<ItemGroup>
+	  <PackageReference Include="MailKit" Version="5.0.0" />
+	  <PackageReference Include="Microsoft.Extensions.Options" Version="11.0.0" />
+	  <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.0" />
+	  <PackageReference Include="MimeKit" Version="5.0.0" />
+	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\TABIBK.Application\TABIBK.Application.csproj" />
 		<ProjectReference Include="..\TABIBK.Domain\TABIBK.Domain.csproj" />
