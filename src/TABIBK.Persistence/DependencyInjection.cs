@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System.Configuration;
+using TABIBK.Application.Interfaces;
 using TABIBK.Persistence.Context;
+using TABIBK.Persistence.Repositories;
 namespace TABIBK.Persistence;
 public static class DependencyInjection
 {
@@ -12,7 +14,12 @@ public static class DependencyInjection
         s.AddDbContext<ApplicationDbContext>(options =>
                    options.UseSqlServer(
                        c.GetConnectionString("DefaultConnection")));
+        s.AddScoped<IUserRepository,
+      UserRepository>();
 
-        return s; 
+        s.AddScoped<IUserOtpRepository,
+            UserOtpRepository>();
+
+        return s;
     }
 }

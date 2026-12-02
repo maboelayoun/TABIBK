@@ -8,7 +8,7 @@ using TABIBK.Domain.Entities;
 
 namespace TABIBK.Persistence.Context
 {
-    internal class ApplicationDbContext:DbContext
+    public class ApplicationDbContext:DbContext
     {
         public ApplicationDbContext(
        DbContextOptions<ApplicationDbContext> options)
@@ -34,6 +34,7 @@ namespace TABIBK.Persistence.Context
         public DbSet<Appointment> Appointments => Set<Appointment>();
 
         public DbSet<Notification> Notifications => Set<Notification>();
+        public DbSet<UserOtp> UserOtps => Set<UserOtp>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

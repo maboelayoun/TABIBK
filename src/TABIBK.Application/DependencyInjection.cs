@@ -1,6 +1,20 @@
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
-namespace TABIBK.Application; 
+using System.Reflection;
+
+namespace TABIBK.Application;
+
 public static class DependencyInjection
-{ 
-    public static IServiceCollection AddApplication(this IServiceCollection s) { return s; } 
+{
+    public static IServiceCollection AddApplication(
+        this IServiceCollection services)
+    {
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(
+                Assembly.GetExecutingAssembly());
+        });
+
+        return services;
+    }
 }
