@@ -1,0 +1,4 @@
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0s; animation-duration: 0s; }
+}

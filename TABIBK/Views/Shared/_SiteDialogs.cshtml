@@ -1,0 +1,17 @@
+<dialog class="site-dialog" id="help-dialog" aria-labelledby="help-title">
+    <div class="site-dialog__heading">
+        <h2 id="help-title">كيف نساعدك؟</h2>
+        <button class="button button--outline button--icon" type="button" data-dialog-close aria-label="إغلاق" autofocus><partial name="_Icon" model='"close"' /></button>
+    </div>
+    <p>اختر التخصص والمحافظة والمدينة، ثم اضغط على «ابحث عن طبيب». يمكنك أيضاً اختيار تخصص مباشرةً من قائمة التخصصات.</p>
+    <p>اضغط على «عرض المواعيد» لفتح ملف الطبيب، ثم اختر العيادة واليوم والوقت من المواعيد التجريبية.</p>
+</dialog>
+
+<dialog class="site-dialog" id="contact-dialog" aria-labelledby="contact-title">
+    <div class="site-dialog__heading">
+        <h2 id="contact-title">تواصل معنا</h2>
+        <button class="button button--outline button--icon" type="button" data-dialog-close aria-label="إغلاق" autofocus><partial name="_Icon" model='"close"' /></button>
+    </div>
+    <p>قنوات التواصل غير متاحة حالياً. للمساعدة في البحث، راجع إرشادات الاستخدام.</p>
+    <button class="button button--primary" type="button" aria-haspopup="dialog" data-dialog-open="help-dialog">إرشادات الاستخدام</button>
+</dialog>

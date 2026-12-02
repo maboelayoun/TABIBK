@@ -13,9 +13,11 @@ namespace TABIBK.Controllers
             _logger = logger;
         }
 
-        public IActionResult Index()
+        public IActionResult Index(string? specialty, string? governorate, string? city, bool search = false)
         {
-            return View();
+            return search
+                ? RedirectToAction("Index", "Search", new { specialty, governorate, city })
+                : View(new HomePageViewModel());
         }
 
         public IActionResult Privacy()

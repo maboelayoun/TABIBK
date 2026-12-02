@@ -1,0 +1,10 @@
+@model bool
+<aside class="account-aside" aria-labelledby="account-aside-title">
+    <div class="account-aside__copy">
+        <h2 id="account-aside-title">@(Model ? "خطوتك الأولى لرعاية أفضل" : "رعايتك تبدأ بخطوة")</h2>
+        <p>@(Model ? "ابحث عن طبيبك واحجز موعدك بسهولة" : "احجز موعدك مع الطبيب المناسب بسهولة")</p>
+        <partial name="_Icon" model='"swoosh"' />
+    </div>
+    <img class="account-aside__image" src="~/images/account-clinic.webp" asp-append-version="true"
+         width="1278" height="1230" alt="" decoding="async" loading="lazy" />
+</aside>

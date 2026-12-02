@@ -1,0 +1,58 @@
+.doctor-search {
+    position: relative;
+    display: grid;
+    gap: .8rem;
+    margin-block-start: -1.65rem;
+    padding: clamp(.85rem, 2.28vw, 1.5rem);
+    border: 1px solid #dce9ea;
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    box-shadow: var(--shadow-panel);
+    scroll-margin-block-start: 1rem;
+}
+
+.search-field { display: grid; align-content: end; gap: .4rem; min-inline-size: 0; }
+
+.search-field label {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding-inline: .15rem;
+    font-size: clamp(.93rem, 1.8vw, 1.14rem);
+    font-weight: 800;
+}
+
+.search-field label .icon { color: var(--teal-outline); }
+
+.doctor-search__submit {
+    align-self: end;
+    min-block-size: 3rem;
+    gap: clamp(.3rem, .8vw, .55rem);
+    padding-inline: .6rem;
+    font-size: clamp(1rem, 2.05vw, 1.4rem);
+    white-space: nowrap;
+}
+
+.doctor-search__submit .icon { inline-size: 1.3em; block-size: 1.3em; }
+
+@media (min-width: 24rem) {
+    .doctor-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 48rem) {
+    .doctor-search {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.08fr);
+        gap: clamp(.7rem, 2vw, 1.5rem);
+        margin-block-start: -3rem;
+        padding-block-end: clamp(1.4rem, 3.55vw, 2.35rem);
+    }
+
+    .doctor-search .search-field label { padding-inline: .5rem; }
+    .doctor-search .search-field label .icon { inline-size: 1.65rem; block-size: 1.65rem; }
+    .doctor-search select { min-block-size: 3.5rem; padding-inline-start: 1.15rem; font-size: clamp(1rem, 2vw, 1.25rem); }
+    .doctor-search__submit { min-block-size: 3.55rem; }
+}
+
+@media (min-width: 90rem) {
+    .doctor-search { margin-block-start: -3.25rem; }
+}

@@ -1,0 +1,60 @@
+@model DoctorSearchViewModel
+<details class="search-filters" open data-search-filters>
+    <summary><partial name="_Icon" model='"filter"' /> تصفية النتائج <span class="search-filters__toggle"><partial name="_Icon" model='"chevron"' /></span></summary>
+    <form class="search-filters__form" asp-action="Index" method="get" asp-fragment="doctors">
+        <input type="hidden" name="governorate" value="@Model.Location.Governorate" />
+        <input type="hidden" name="sort" value="@Model.Sort" />
+        <div class="search-field">
+            <label for="filter-specialty"><partial name="_Icon" model='"stethoscope"' /> التخصص</label>
+            <div class="select-control">
+                <select id="filter-specialty" name="specialty">
+                    <option value="">كل التخصصات</option>
+                    @foreach (var option in DoctorSearchOptions.Specialties)
+                    {
+                        <option value="@option.Id" selected="@(Model.Location.Specialty == option.Id)">@option.Name</option>
+                    }
+                </select>
+                <partial name="_Icon" model='"chevron"' />
+            </div>
+        </div>
+        <div class="search-field">
+            <label for="filter-city"><partial name="_Icon" model='"pin"' /> الحي / المنطقة</label>
+            <div class="select-control">
+                <select id="filter-city" name="city">
+                    <option value="">كل المناطق</option>
+                    @foreach (var option in DoctorSearchOptions.CitiesIn(Model.Location.Governorate))
+                    {
+                        <option value="@option.Id" selected="@(Model.Location.City == option.Id)">@option.Name</option>
+                    }
+                </select>
+                <partial name="_Icon" model='"chevron"' />
+            </div>
+        </div>
+
+        <fieldset class="search-fees" data-search-fees>
+            <legend><partial name="_Icon" model='"coins"' /> قيمة الكشف</legend>
+            <div class="search-fees__values">
+                <output for="filter-min-fee" data-fee-min-label>@ArabicDisplay.Number(Model.MinFee) جنيه</output>
+                <output for="filter-max-fee" data-fee-max-label>@ArabicDisplay.Number(Model.MaxFee) جنيه</output>
+            </div>
+            <div class="search-fees__range">
+                <input id="filter-min-fee" name="minFee" type="range" min="@DoctorSearchViewModel.FeeFloor" max="@DoctorSearchViewModel.FeeCeiling"
+                       step="1" value="@Model.MinFee" aria-label="الحد الأدنى لقيمة الكشف" />
+                <input id="filter-max-fee" name="maxFee" type="range" min="@DoctorSearchViewModel.FeeFloor" max="@DoctorSearchViewModel.FeeCeiling"
+                       step="1" value="@Model.MaxFee" aria-label="الحد الأقصى لقيمة الكشف" />
+            </div>
+        </fieldset>
+
+        <label class="search-today">
+            <input name="today" type="checkbox" value="true" checked="@Model.TodayOnly" />
+            متاح اليوم
+        </label>
+
+        <div class="search-filters__actions">
+            <button class="button button--outline" type="submit">تطبيق</button>
+            <a class="text-button" asp-action="Index" asp-all-route-data="@(Model.RouteValues(resetFeesAndAvailability: true))" asp-fragment="doctors">
+                <partial name="_Icon" model='"reset"' /> إعادة ضبط التصفية
+            </a>
+        </div>
+    </form>
+</details>

@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "تسجيل الدخول";
+    ViewData["AccountPage"] = "login";
+    var password = new AccountPasswordField("account-password", "كلمة المرور", "current-password");
+    var resetNotice = new AccountNotice("password-reset", "استعادة كلمة المرور", "ستتمكن من استعادة كلمة المرور بعد تفعيل خدمة الحسابات والتحقق من رقم الهاتف.");
+    var codeNotice = new AccountNotice("code-login", "الدخول برمز التحقق", "إرسال رموز التحقق إلى الهاتف غير متاح في النسخة التجريبية.");
+}
+<div class="account-page account-page--login">
+    <section class="account-panel" aria-labelledby="account-title">
+        <div class="account-panel__inner">
+            <header class="account-heading">
+                <h1 id="account-title">تسجيل الدخول</h1>
+                <p>أهلاً بعودتك إلى طبيبك</p>
+                <partial name="_Icon" model='"swoosh"' />
+            </header>
+
+            <form class="account-form" method="post" novalidate data-account-form="login">
+                <partial name="_AccountPhone" model='"01XXXXXXXXX"' />
+                <partial name="_AccountPassword" model="password" />
+                <div class="account-options">
+                    <label class="account-check" for="remember-me">
+                        <input id="remember-me" type="checkbox" />
+                        تذكرني
+                    </label>
+                    <button class="account-link" type="button" aria-haspopup="dialog" data-dialog-open="@resetNotice.Id">نسيت كلمة المرور؟</button>
+                </div>
+                <button class="button button--primary account-submit" type="submit" disabled>تسجيل الدخول</button>
+                <p class="account-feedback" role="status" data-account-feedback hidden></p>
+                <noscript><p class="account-field__hint">فعّل JavaScript لتجربة التحقق من المدخلات.</p></noscript>
+            </form>
+
+            <div class="account-divider"><span>أو</span></div>
+            <button class="button button--outline account-alternative" type="button" aria-haspopup="dialog"
+                    data-dialog-open="@codeNotice.Id">الدخول برمز التحقق</button>
+
+            <p class="account-switch">ليس لديك حساب؟ <a class="account-link" asp-action="Register">إنشاء حساب مريض</a></p>
+            <partial name="_JoinAsDoctor" />
+            <partial name="_AccountLegal" />
+        </div>
+    </section>
+    <partial name="_AccountAside" model="false" />
+</div>
+<partial name="_AccountNotice" model="resetNotice" />
+<partial name="_AccountNotice" model="codeNotice" />

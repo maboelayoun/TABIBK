@@ -1,0 +1,64 @@
+@{
+    ViewData["Title"] = "إنشاء حساب مريض";
+    ViewData["AccountPage"] = "register";
+    var password = new AccountPasswordField("account-password", "كلمة المرور", "new-password", "استخدم كلمة مرور من ٨ أحرف على الأقل وغير مستخدمة في حساب آخر");
+    var confirmation = new AccountPasswordField("account-confirmation", "تأكيد كلمة المرور", "new-password");
+}
+<div class="account-page account-page--register">
+    <section class="account-panel" aria-labelledby="account-title">
+        <div class="account-panel__inner">
+            <header class="account-heading">
+                <h1 id="account-title">إنشاء حساب مريض</h1>
+                <p>أهلاً بك في طبيبك، سجّل بياناتك للبدء</p>
+                <partial name="_Icon" model='"swoosh"' />
+            </header>
+
+            <form class="account-form" method="post" novalidate data-account-form="register">
+                <div class="account-field">
+                    <label for="account-name">الاسم بالكامل</label>
+                    <div class="account-field__control">
+                        <div class="account-input">
+                            <input id="account-name" type="text" autocomplete="name" placeholder="أدخل اسمك بالكامل"
+                                   aria-describedby="account-name-error" data-account-field="name" required />
+                        </div>
+                        <p id="account-name-error" class="account-field__error" hidden></p>
+                    </div>
+                </div>
+                <partial name="_AccountPhone" model='"10XXXXXXXX"' />
+                <div class="account-field">
+                    <label for="account-email">البريد الإلكتروني <span>(اختياري)</span></label>
+                    <div class="account-field__control">
+                        <div class="account-input">
+                            <input id="account-email" type="email" autocomplete="email" placeholder="name@example.com" dir="ltr"
+                                   aria-describedby="account-email-error" data-account-field="email" />
+                        </div>
+                        <p id="account-email-error" class="account-field__error" hidden></p>
+                    </div>
+                </div>
+                <partial name="_AccountPassword" model="password" />
+                <partial name="_AccountPassword" model="confirmation" />
+
+                <div class="account-consent">
+                    <div class="account-check">
+                        <input id="account-consent" type="checkbox" required data-account-field="consent"
+                               aria-labelledby="consent-label consent-terms consent-privacy" aria-describedby="account-consent-error" />
+                        <span class="account-consent__copy">
+                            <label for="account-consent" id="consent-label">أوافق على</label>
+                            <button class="account-link" id="consent-terms" type="button" aria-haspopup="dialog" data-dialog-open="terms-dialog">الشروط والأحكام</button>
+                            و<a class="account-link" id="consent-privacy" asp-controller="Home" asp-action="Privacy">سياسة الخصوصية</a>
+                        </span>
+                    </div>
+                    <p id="account-consent-error" class="account-field__error" hidden></p>
+                </div>
+                <button class="button button--primary account-submit" type="submit" disabled>إنشاء الحساب</button>
+                <p class="account-verification">يتطلب تأكيد رقم هاتفك رمز تحقق.</p>
+                <p class="account-feedback" role="status" data-account-feedback hidden></p>
+                <noscript><p class="account-field__hint">فعّل JavaScript لتجربة التحقق من المدخلات.</p></noscript>
+            </form>
+
+            <p class="account-switch">لديك حساب بالفعل؟ <a class="account-link" asp-action="Login">تسجيل الدخول</a></p>
+            <partial name="_JoinAsDoctor" />
+        </div>
+    </section>
+    <partial name="_AccountAside" model="true" />
+</div>

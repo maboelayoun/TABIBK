@@ -1,0 +1,105 @@
+.icon {
+    display: inline-block;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    flex: 0 0 auto;
+    vertical-align: middle;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    min-block-size: 2.75rem;
+    padding: .4rem 1.05rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.button--primary { color: #fff; background: var(--teal); }
+.button--primary:hover { background: var(--teal-dark); }
+.button--primary:active { background: #004b46; }
+
+.button--outline { border-color: #d6dfe1; background: var(--surface); }
+.button--outline:hover { border-color: var(--teal-outline); color: var(--teal-dark); }
+.button--outline:active { background: var(--mint); }
+
+.button--icon { inline-size: 2.75rem; padding: 0; }
+
+.button:disabled {
+    color: var(--muted);
+    border-color: var(--line);
+    background: #eef3f3;
+    cursor: not-allowed;
+}
+
+.text-button {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--teal);
+    font-weight: 700;
+    text-align: start;
+    cursor: pointer;
+}
+
+.text-button:hover, .text-button:active { text-decoration: underline; text-underline-offset: .22em; }
+
+.select-control { position: relative; }
+
+.select-control select {
+    appearance: none;
+    inline-size: 100%;
+    min-block-size: 3rem;
+    padding-block: .45rem;
+    padding-inline: .75rem 2.5rem;
+    border: 1px solid #d3dcdf;
+    border-radius: var(--radius-control);
+    color: var(--ink);
+    background: #fcfdfd;
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    text-overflow: ellipsis;
+}
+
+.select-control select:hover { border-color: var(--teal-outline); }
+.select-control select:active { background: #f0f9f7; }
+.select-control select:disabled { opacity: .65; cursor: not-allowed; }
+
+.select-control > .icon {
+    position: absolute;
+    inset-inline-end: .75rem;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    inline-size: 1.2rem;
+    block-size: 1.2rem;
+    pointer-events: none;
+}
+
+.site-dialog {
+    inline-size: min(calc(100% - 2rem), 34rem);
+    max-block-size: calc(100dvb - 2rem);
+    margin: auto;
+    padding: clamp(1rem, 3.5vw, 1.65rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    color: var(--ink);
+    background: var(--surface);
+    box-shadow: 0 1rem 3rem rgb(15 39 50 / 20%);
+}
+
+.site-dialog::backdrop { background: rgb(12 34 46 / 50%); }
+.site-dialog__heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.site-dialog__heading h2 { font-size: clamp(1.25rem, 3.5vw, 1.7rem); }
+.site-dialog > p { margin-block: .8rem; color: var(--text); }

@@ -1,0 +1,9 @@
+@{
+    var notice = new AccountNotice("doctor-join", "طلب انضمام طبيب", "استقبال طلبات الانضمام غير متاح في النسخة التجريبية.");
+}
+<div class="account-join">
+    <partial name="_Icon" model='"doctor"' />
+    <span>هل أنت طبيب؟</span>
+    <button class="account-link" type="button" aria-haspopup="dialog" data-dialog-open="@notice.Id">قدّم طلب انضمام</button>
+</div>
+<partial name="_AccountNotice" model="notice" />
