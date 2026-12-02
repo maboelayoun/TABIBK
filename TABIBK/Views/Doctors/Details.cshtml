@@ -1,0 +1,81 @@
+@model DoctorProfileViewModel
+@{
+    ViewData["Title"] = Model.Doctor.Name;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/doctor-profile.css" asp-append-version="true" />
+}
+
+<div class="doctor-profile">
+    <div class="profile-container">
+        <nav class="profile-breadcrumbs" aria-label="مسار الصفحة">
+            <ol>
+                <li><a asp-controller="Home" asp-action="Index">الرئيسية</a></li>
+                <li><span aria-hidden="true">/</span><a asp-controller="Search" asp-action="Index"
+                       asp-route-specialty="@Model.Specialty.Id">أطباء @Model.Specialty.Name</a></li>
+                <li><span aria-hidden="true">/</span><span aria-current="page">@Model.Doctor.Name</span></li>
+            </ol>
+        </nav>
+
+        <header class="profile-card profile-hero">
+            <img class="profile-hero__photo" src="@Url.Content($"~/images/{Model.Doctor.Photo}")" asp-append-version="true"
+                 width="540" height="334" alt="" fetchpriority="high" />
+            <div class="profile-hero__details">
+                <p class="profile-badge"><partial name="_Icon" model='"badge-check"' /> ملف تجريبي</p>
+                <h1>@Model.Doctor.Name</h1>
+                <p class="profile-hero__title">@Model.Profile.ProfileTitle</p>
+                <ul class="profile-hero__meta">
+                    <li><partial name="_Icon" model='"calendar"' /> @Model.Experience سنة خبرة</li>
+                    <li><partial name="_Icon" model='"pin"' /> @Model.Doctor.Location</li>
+                </ul>
+            </div>
+        </header>
+
+        <div class="profile-grid">
+            <partial name="_BookingPanel" model="Model" />
+
+            <div class="profile-details">
+                <section class="profile-card" aria-labelledby="doctor-about">
+                    <h2 class="profile-card__heading" id="doctor-about"><partial name="_Icon" model='"user"' /> نبذة عن الطبيب</h2>
+                    <div class="profile-card__content profile-biography">
+                        @foreach (var paragraph in Model.Profile.Biography)
+                        {
+                            <p>@paragraph</p>
+                        }
+                    </div>
+                </section>
+
+                <section class="profile-card" aria-labelledby="doctor-services">
+                    <h2 class="profile-card__heading" id="doctor-services"><partial name="_Icon" model='"medical-bag"' /> خدمات العيادة</h2>
+                    <div class="profile-card__content">
+                        <ul class="profile-services">
+                            @foreach (var service in Model.Profile.Services)
+                            {
+                                <li>@service</li>
+                            }
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="profile-card" aria-labelledby="clinic-address">
+                    <h2 class="profile-card__heading" id="clinic-address"><partial name="_Icon" model='"pin"' /> عنوان العيادة</h2>
+                    <div class="profile-card__content profile-address">
+                        <h3><partial name="_Icon" model='"city"' /> @Model.Clinic.Name</h3>
+                        <p><partial name="_Icon" model='"pin"' /> @Model.Clinic.Address</p>
+                        <img class="profile-address__map" src="~/images/clinic-map-preview.svg" asp-append-version="true"
+                             width="460" height="180" alt="" loading="lazy" />
+                        <a class="profile-address__link" href="@Model.Clinic.MapUrl" target="_blank" rel="noopener">
+                            <partial name="_Icon" model='"external-link"' /> عرض على الخريطة
+                        </a>
+                        <p class="profile-address__notice"><partial name="_Icon" model='"info"' /> الحجز لموعد كشف داخل العيادة.</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/doctor-profile.js" asp-append-version="true" defer></script>
+}

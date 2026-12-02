@@ -1,8 +1,88 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model HomePageViewModel
+@{
+    ViewData["Title"] = "احجز دكتورك بكل سهولة";
+    var searchBar = new DoctorSearchBar(Model.Search, "ابحث عن طبيب");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/doctor-search.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<section class="home-hero" aria-labelledby="home-title">
+    <div class="home-hero__scene container">
+        <div class="home-hero__copy">
+            <h1 id="home-title">احجز دكتورك بكل سهولة</h1>
+            <p>ابحث عن الطبيب المناسب واحجز موعدك بسهولة</p>
+            <svg class="home-hero__accent" width="94" height="21" viewBox="0 0 94 21" aria-hidden="true">
+                <path d="M2 20C21 9 57 3 83 2c11-1 11 9 3 8C60 7 26 15 2 20Z" fill="currentColor" />
+            </svg>
+        </div>
+        <div class="home-hero__art" aria-hidden="true">
+            <span class="home-hero__shape"></span>
+            <img src="~/images/hero-doctor.webp" asp-append-version="true" width="662" height="730" alt="" fetchpriority="high" />
+        </div>
+    </div>
+    <div class="container">
+        <partial name="_DoctorSearchBar" model="searchBar" />
+    </div>
+</section>
+
+<section class="home-specialties container" id="specialties" aria-labelledby="specialties-title">
+    <div class="section-heading">
+        <h2 id="specialties-title">التخصصات</h2>
+        <button class="text-button specialties-toggle" type="button" aria-haspopup="dialog" data-dialog-open="specialties-dialog">
+            عرض جميع التخصصات <partial name="_Icon" model='"arrow"' />
+        </button>
+    </div>
+    <ul class="specialty-grid">
+        @foreach (var specialty in DoctorSearchOptions.Specialties.Take(7))
+        {
+            var isSelected = Model.Search.Specialty == specialty.Id;
+            <li>
+                <a class="specialty-tile @(isSelected ? "specialty-tile--selected" : null)"
+                   asp-controller="Search" asp-action="Index" asp-route-specialty="@specialty.Id"
+                   asp-route-governorate="@Model.Search.Governorate" asp-route-city="@Model.Search.City"
+                   aria-current="@(isSelected ? "true" : null)">
+                    <span class="specialty-tile__icon @(specialty.Icon == "female" ? "specialty-tile__icon--pink" : null)">
+                        <partial name="_Icon" model="@specialty.Icon" />
+                    </span>
+                    <span>@specialty.Name</span>
+                </a>
+            </li>
+        }
+    </ul>
+</section>
+
+<section class="home-doctors container" id="doctors" aria-labelledby="doctors-title">
+    <div class="section-heading section-heading--stacked">
+        <h2 id="doctors-title" tabindex="-1"><partial name="_Icon" model='"pin"' /> أطباء بالقرب منك</h2>
+        <p>اكتشف أفضل الأطباء في منطقتك واحجز موعدك الآن</p>
+    </div>
+    <div class="doctor-grid">
+        @foreach (var doctor in Model.Doctors)
+        {
+            <partial name="_DoctorCard" model="doctor" />
+        }
+    </div>
+</section>
+
+<dialog class="site-dialog" id="specialties-dialog" aria-labelledby="specialties-dialog-title">
+    <div class="site-dialog__heading">
+        <h2 id="specialties-dialog-title">جميع التخصصات</h2>
+        <button class="button button--outline button--icon" type="button" data-dialog-close aria-label="إغلاق" autofocus><partial name="_Icon" model='"close"' /></button>
+    </div>
+    <ul class="specialties-list">
+        @foreach (var specialty in DoctorSearchOptions.Specialties)
+        {
+            <li><a asp-controller="Search" asp-action="Index" asp-route-specialty="@specialty.Id"
+                   asp-route-governorate="@Model.Search.Governorate" asp-route-city="@Model.Search.City">
+                <partial name="_Icon" model="@specialty.Icon" /> @specialty.Name
+            </a></li>
+        }
+    </ul>
+</dialog>
+
+@section Scripts {
+    <script src="~/js/doctor-search.js" asp-append-version="true" defer></script>
+}

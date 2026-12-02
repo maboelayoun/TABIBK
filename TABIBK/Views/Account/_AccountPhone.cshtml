@@ -1,0 +1,17 @@
+@model string
+<div class="account-field">
+    <label for="account-phone">رقم الهاتف</label>
+    <div class="account-field__control">
+        <div class="account-input account-phone" dir="ltr">
+            <div class="account-phone__prefix">
+                <select aria-label="مفتاح الدولة" autocomplete="tel-country-code">
+                    <option value="+20" aria-label="مصر، ‎+20">+20</option>
+                </select>
+                <partial name="_Icon" model='"chevron"' />
+            </div>
+            <input id="account-phone" type="tel" dir="ltr" autocomplete="tel-national" placeholder="@Model"
+                   aria-describedby="account-phone-error" data-account-field="phone" required />
+        </div>
+        <p id="account-phone-error" class="account-field__error" hidden></p>
+    </div>
+</div>

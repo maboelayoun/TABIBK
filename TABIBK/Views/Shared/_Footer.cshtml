@@ -1,0 +1,16 @@
+@{
+    var isSearch = ViewContext.RouteData.Values["controller"] as string == "Search";
+}
+<footer class="site-footer">
+    <div class="site-footer__inner container">
+        <partial name="_Brand" />
+        <nav class="footer-links" aria-label="روابط التذييل">
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">سياسة الخصوصية</a>
+            <button class="text-button" type="button" aria-haspopup="dialog" data-dialog-open="terms-dialog">الشروط والأحكام</button>
+            <button class="text-button" type="button" aria-haspopup="dialog" data-dialog-open="@(isSearch ? "help-dialog" : "contact-dialog")">
+                @(isSearch ? "الأسئلة الشائعة" : "تواصل معنا")
+            </button>
+        </nav>
+        <small class="site-footer__copyright">جميع الحقوق محفوظة © @DateTime.UtcNow.Year طبيبك <bdi lang="en">TABIBK</bdi></small>
+    </div>
+</footer>

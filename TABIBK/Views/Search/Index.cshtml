@@ -1,0 +1,87 @@
+@model DoctorSearchViewModel
+@{
+    ViewData["Title"] = "نتائج البحث";
+    var searchBar = new DoctorSearchBar(Model.Location, "ابحث");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/doctor-search.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/search.css" asp-append-version="true" />
+}
+
+<div class="search-page">
+    <section class="search-hero" aria-labelledby="search-title">
+        <div class="search-hero__scene search-container">
+            <div class="search-hero__copy">
+                <nav class="search-breadcrumbs" aria-label="مسار الصفحة">
+                    <a asp-controller="Home" asp-action="Index">الرئيسية</a>
+                    <span aria-hidden="true">/</span><span aria-current="page">نتائج البحث</span>
+                </nav>
+                <h1 id="search-title">@Model.Heading</h1>
+                <p>اختر الطبيب المناسب واحجز موعدك بسهولة</p>
+                <partial name="_Icon" model='"swoosh"' />
+            </div>
+            <div class="search-hero__art" aria-hidden="true">
+                <span class="search-hero__shape"></span>
+                <img src="~/images/hero-doctor.webp" asp-append-version="true" width="662" height="730" alt="" fetchpriority="high" />
+            </div>
+        </div>
+        <div class="search-container">
+            <partial name="_DoctorSearchBar" model="searchBar" />
+        </div>
+    </section>
+
+    <div class="search-content search-container" id="doctors">
+        <partial name="_ResultFilters" model="Model" />
+        <section class="search-results" aria-labelledby="doctors-title">
+            <h2 id="doctors-title" class="visually-hidden" tabindex="-1">نتائج البحث</h2>
+            <div class="search-toolbar">
+                <p class="search-toolbar__demo">الدليل التجريبي</p>
+                <form class="search-sort" asp-action="Index" method="get" asp-fragment="doctors" data-search-sort>
+                    @foreach (var item in Model.RouteValues().Where(item => item.Key != "sort"))
+                    {
+                        <input type="hidden" name="@item.Key" value="@item.Value" />
+                    }
+                    <label for="search-order">ترتيب النتائج</label>
+                    <div class="select-control">
+                        <select name="sort" id="search-order">
+                            <option value="soonest" selected="@(Model.Sort == "soonest")">أقرب موعد متاح</option>
+                            <option value="fee-low" selected="@(Model.Sort == "fee-low")">السعر من الأقل للأعلى</option>
+                            <option value="fee-high" selected="@(Model.Sort == "fee-high")">السعر من الأعلى للأقل</option>
+                        </select>
+                        <partial name="_Icon" model='"chevron"' />
+                    </div>
+                    <noscript><button class="button button--outline" type="submit">ترتيب</button></noscript>
+                </form>
+            </div>
+
+            @if (Model.Results.Count == 0)
+            {
+                <div class="search-empty-state">
+                    <partial name="_Icon" model='"search"' />
+                    <h3>لا توجد نتائج مطابقة</h3>
+                    <p>جرّب تغيير التخصص أو المدينة أو توسيع نطاق السعر.</p>
+                    <a class="button button--outline" asp-action="Index" asp-fragment="doctors">عرض جميع الأطباء</a>
+                </div>
+            }
+            else
+            {
+                <div class="search-results__list">
+                    @foreach (var result in Model.Results)
+                    {
+                        <partial name="_SearchDoctorCard" model="result" />
+                    }
+                </div>
+            }
+        </section>
+        @if (Model.TotalPages > 1)
+        {
+            <partial name="_SearchPagination" model="Model" />
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/doctor-search.js" asp-append-version="true" defer></script>
+    <script src="~/js/search.js" asp-append-version="true" defer></script>
+}

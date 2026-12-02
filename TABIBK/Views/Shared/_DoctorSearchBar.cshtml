@@ -1,0 +1,52 @@
+@model DoctorSearchBar
+<form class="doctor-search" asp-controller="Search" asp-action="Index" method="get" id="doctor-search"
+      role="search" aria-label="البحث عن طبيب" data-location-search>
+    <div class="search-field">
+        <label for="specialty"><partial name="_Icon" model='"stethoscope"' /> التخصص</label>
+        <div class="select-control">
+            <select name="specialty" id="specialty">
+                <option value="">كل التخصصات</option>
+                @foreach (var specialty in DoctorSearchOptions.Specialties)
+                {
+                    <option value="@specialty.Id" selected="@(Model.Location.Specialty == specialty.Id)">@specialty.Name</option>
+                }
+            </select>
+            <partial name="_Icon" model='"chevron"' />
+        </div>
+    </div>
+    <div class="search-field">
+        <label for="governorate"><partial name="_Icon" model='"pin"' /> المحافظة</label>
+        <div class="select-control">
+            <select name="governorate" id="governorate">
+                <option value="">كل المحافظات</option>
+                @foreach (var governorate in DoctorSearchOptions.Governorates)
+                {
+                    <option value="@governorate.Id" selected="@(Model.Location.Governorate == governorate.Id)">@governorate.Name</option>
+                }
+            </select>
+            <partial name="_Icon" model='"chevron"' />
+        </div>
+    </div>
+    <div class="search-field">
+        <label for="city"><partial name="_Icon" model='"city"' /> المدينة</label>
+        <div class="select-control">
+            <select name="city" id="city">
+                <option value="">كل المدن</option>
+                @foreach (var city in DoctorSearchOptions.CitiesIn(Model.Location.Governorate))
+                {
+                    <option value="@city.Id" selected="@(Model.Location.City == city.Id)">@city.Name</option>
+                }
+            </select>
+            <template data-city-options>
+                @foreach (var city in DoctorSearchOptions.Cities)
+                {
+                    <option value="@city.Id" data-governorate="@city.GovernorateId">@city.Name</option>
+                }
+            </template>
+            <partial name="_Icon" model='"chevron"' />
+        </div>
+    </div>
+    <button class="button button--primary doctor-search__submit" type="submit">
+        <partial name="_Icon" model='"search"' /> @Model.SubmitText
+    </button>
+</form>

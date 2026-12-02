@@ -1,0 +1,25 @@
+:root {
+    color-scheme: light;
+    --ink: #102034;
+    --text: #293544;
+    --muted: #53616c;
+    --teal: #006b63;
+    --teal-dark: #00554f;
+    --teal-outline: #117a73;
+    --mint: #d6f4e6;
+    --surface: #fbfdfd;
+    --page: #f8fbfc;
+    --line: #dae3e5;
+    --focus: #087f74;
+    --pink: #bc4b89;
+    --font-ui: "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+    --font-brand: Arial, sans-serif;
+    --gutter: clamp(1rem, 3.35vw, 3rem);
+    --container: 85rem;
+    --radius-control: .8rem;
+    --radius-card: 1rem;
+    --radius-panel: 1.75rem;
+    --shadow-card: 0 .15rem .45rem rgb(19 64 71 / 6%);
+    --shadow-panel: 0 .9rem 2rem rgb(20 112 108 / 9%), 0 .15rem .35rem rgb(20 73 78 / 5%);
+    --transition: 160ms ease;
+}

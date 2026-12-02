@@ -1,50 +1,58 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@{
+    var language = ViewData["Language"] as string ?? "ar";
+    var direction = ViewData["Direction"] as string ?? "rtl";
+    var accountPage = ViewData["AccountPage"] as string;
+    var isAccount = accountPage is not null;
+}
+<!DOCTYPE html>
+<html lang="@language" dir="@direction">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - TABIBK</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/TABIBK.styles.css" asp-append-version="true" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="ابحث عن الطبيب المناسب حسب التخصص والمحافظة والمدينة مع طبيبك." />
+    <meta name="theme-color" content="#f6fafb" />
+    <title>@ViewData["Title"] | طبيبك</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/brand-mark.svg" />
+    <link rel="preload" href="~/fonts/noto-sans-arabic.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="stylesheet" href="~/css/variables.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/navbar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/footer.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/utilities.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
+    @if (isAccount)
+    {
+        <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    }
+    @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TABIBK</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - TABIBK - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+<body class="site-shell @(isAccount ? "site-shell--account" : null)">
+    <a class="skip-link" href="#main-content">الانتقال إلى المحتوى</a>
+    <partial name="@(isAccount ? "_AccountHeader" : "_Navbar")" />
+    <main id="main-content" class="site-main @(isAccount ? "site-main--account" : null)" tabindex="-1">
+        @RenderBody()
+    </main>
+    @if (accountPage == "register")
+    {
+        <partial name="_AccountLegal" />
+    }
+    @if (!isAccount)
+    {
+        <partial name="_Footer" />
+        <partial name="_SiteDialogs" />
+    }
+    <partial name="_TermsDialog" />
+    <script src="~/js/main.js" asp-append-version="true" defer></script>
+    @if (isAccount)
+    {
+        <script src="~/js/account.js" asp-append-version="true" defer></script>
+    }
+    else
+    {
+        <script src="~/js/navbar.js" asp-append-version="true" defer></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

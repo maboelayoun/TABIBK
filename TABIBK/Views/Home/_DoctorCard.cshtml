@@ -1,0 +1,16 @@
+@model DoctorPreview
+<article class="doctor-card" aria-label="@Model.Name">
+    <img class="doctor-card__photo" src="@Url.Content($"~/images/{Model.Photo}")"
+         width="540" height="334" alt="" loading="lazy" decoding="async" />
+    <div class="doctor-card__body">
+        <h3>@Model.Name</h3>
+        <p class="doctor-card__title">@Model.Title</p>
+        <p class="doctor-card__location"><partial name="_Icon" model='"pin"' /> @Model.Location</p>
+        <div class="doctor-card__fee">
+            <partial name="_Icon" model='"coins"' />
+            <div><span>قيمة الكشف</span><strong>@Model.Fee جنيه</strong></div>
+        </div>
+    </div>
+    <a class="button button--primary doctor-card__action" asp-controller="Doctors" asp-action="Details"
+       asp-route-slug="@Model.Slug" aria-label="عرض المواعيد، @Model.Name">عرض المواعيد</a>
+</article>
