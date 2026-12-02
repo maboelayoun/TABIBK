@@ -1,0 +1,13 @@
+@model AccountNotice
+@{
+    var titleId = $"{Model.Id}-title";
+}
+<dialog class="site-dialog" id="@Model.Id" aria-labelledby="@titleId">
+    <div class="site-dialog__heading">
+        <h2 id="@titleId">@Model.Heading</h2>
+        <button class="button button--outline button--icon" type="button" data-dialog-close aria-label="إغلاق" autofocus>
+            <partial name="_Icon" model='"close"' />
+        </button>
+    </div>
+    <p>@Model.Message</p>
+</dialog>

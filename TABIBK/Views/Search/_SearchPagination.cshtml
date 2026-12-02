@@ -1,0 +1,26 @@
+@model DoctorSearchViewModel
+<nav class="search-pagination" aria-label="صفحات نتائج البحث">
+    @if (Model.Page > 1)
+    {
+        <a class="search-pagination__previous" asp-action="Index" asp-all-route-data="@(Model.RouteValues(Model.Page - 1))"
+           asp-fragment="doctors" aria-label="الصفحة السابقة"><partial name="_Icon" model='"chevron"' /></a>
+    }
+    else
+    {
+        <span class="search-pagination__previous" aria-disabled="true" aria-label="الصفحة السابقة"><partial name="_Icon" model='"chevron"' /></span>
+    }
+    @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+    {
+        <a asp-action="Index" asp-all-route-data="@(Model.RouteValues(pageNumber))" asp-fragment="doctors"
+           aria-current="@(pageNumber == Model.Page ? "page" : null)">@ArabicDisplay.Number(pageNumber)</a>
+    }
+    @if (Model.Page < Model.TotalPages)
+    {
+        <a class="search-pagination__next" asp-action="Index" asp-all-route-data="@(Model.RouteValues(Model.Page + 1))"
+           asp-fragment="doctors" aria-label="الصفحة التالية"><partial name="_Icon" model='"chevron"' /></a>
+    }
+    else
+    {
+        <span class="search-pagination__next" aria-disabled="true" aria-label="الصفحة التالية"><partial name="_Icon" model='"chevron"' /></span>
+    }
+</nav>

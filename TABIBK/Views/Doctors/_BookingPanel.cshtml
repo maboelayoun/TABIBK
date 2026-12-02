@@ -1,0 +1,120 @@
+@model DoctorProfileViewModel
+@using System.Globalization
+@{
+    var initialDay = Model.Days[0];
+    var initialSlot = Model.DefaultSlot;
+    var clinicAction = Url.Action("Details", "Doctors", new { slug = Model.Doctor.Slug });
+}
+
+<section class="profile-card booking-card" id="booking" aria-labelledby="booking-title" data-booking>
+    <h2 class="booking-card__title" id="booking-title" tabindex="-1"><partial name="_Icon" model='"calendar"' /> احجز موعدك</h2>
+
+    <div class="booking-price">
+        <strong>@Model.Doctor.Fee جنيه</strong>
+        <span><partial name="_Icon" model='"coins"' /> الدفع في العيادة</span>
+    </div>
+
+    <form class="booking-clinic" method="get" action="@(clinicAction)#booking" data-clinic-form>
+        <label class="booking-label" for="booking-clinic">اختر العيادة</label>
+        <div class="select-control booking-clinic__select">
+            <span class="booking-clinic__pin"><partial name="_Icon" model='"pin"' /></span>
+            <select id="booking-clinic" name="clinic">
+                @foreach (var clinic in Model.Profile.Clinics)
+                {
+                    <option value="@clinic.Id" selected="@(clinic.Id == Model.Clinic.Id)">@clinic.Name</option>
+                }
+            </select>
+            <partial name="_Icon" model='"chevron"' />
+        </div>
+        @if (Model.Profile.Clinics.Count > 1)
+        {
+            <noscript><button class="button button--outline" type="submit">عرض مواعيد العيادة</button></noscript>
+        }
+    </form>
+
+    <fieldset class="booking-fieldset">
+        <legend class="booking-label"><partial name="_Icon" model='"calendar"' /> اختر اليوم</legend>
+        <div class="booking-choices">
+            @foreach (var day in Model.Days)
+            {
+                var dayKey = day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                <label class="booking-choice booking-choice--day">
+                    <input class="booking-choice__input" type="radio" name="booking-day" value="@dayKey"
+                           checked="@(day == initialDay)" data-booking-day data-date-label="@day.FullLabel" />
+                    <strong>@day.Weekday</strong>
+                    <time datetime="@dayKey">@day.ShortLabel</time>
+                </label>
+            }
+        </div>
+    </fieldset>
+
+    <fieldset class="booking-fieldset">
+        <legend class="booking-label"><partial name="_Icon" model='"clock"' /> اختر الوقت المناسب</legend>
+        @foreach (var day in Model.Days)
+        {
+            var dayKey = day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            <div class="booking-choices booking-choices--slots" data-slot-list="@dayKey" hidden="@(day != initialDay)">
+                @foreach (var slot in day.Slots)
+                {
+                    var timeKey = slot.Time.ToString("HH:mm", CultureInfo.InvariantCulture);
+                    <label class="booking-choice booking-choice--slot">
+                        <input class="booking-choice__input" type="radio" name="slot-@dayKey" value="@timeKey"
+                               checked="@(day == initialDay && slot == initialSlot)" disabled="@(!slot.IsAvailable)"
+                               data-booking-slot data-time-label="@slot.Summary" />
+                        <span><time datetime="@timeKey">@slot.Label</time>
+                        @if (slot.IsAvailable)
+                        {
+                            <partial name="_Icon" model='"check"' />
+                        }
+                        </span>
+                        @if (!slot.IsAvailable)
+                        {
+                            <small>غير متاح</small>
+                        }
+                    </label>
+                }
+            </div>
+        }
+    </fieldset>
+
+    <ul class="booking-legend" aria-label="دليل حالات المواعيد">
+        <li><span class="booking-swatch booking-swatch--available"></span> متاح</li>
+        <li><span class="booking-swatch booking-swatch--selected"><partial name="_Icon" model='"check"' /></span> محدد</li>
+        <li><span class="booking-swatch booking-swatch--blocked"></span> غير متاح</li>
+    </ul>
+
+    <section class="booking-selection" aria-labelledby="booking-selection-title" aria-live="polite" aria-atomic="true">
+        <h3 id="booking-selection-title"><partial name="_Icon" model='"calendar"' /> موعدك المختار</h3>
+        <p><partial name="_Icon" model='"calendar"' /> <span data-selected-day>@initialDay.FullLabel</span></p>
+        <p><partial name="_Icon" model='"clock"' /> <span data-selected-time>@initialSlot.Summary</span></p>
+    </section>
+
+    <button class="button button--primary booking-continue" type="button" aria-haspopup="dialog"
+            aria-describedby="booking-preview-note" data-dialog-open="booking-review" data-booking-continue disabled>
+        متابعة الحجز <partial name="_Icon" model='"arrow"' />
+    </button>
+
+    <ul class="booking-notes">
+        <li id="booking-preview-note"><partial name="_Icon" model='"shield-check"' /> المواعيد المعروضة تجريبية.</li>
+        <li><partial name="_Icon" model='"calendar"' /> لن يُنشأ حجز لدى العيادة.</li>
+    </ul>
+    <noscript><p class="booking-no-script">فعّل JavaScript لتغيير اليوم والوقت ومراجعة اختيارك.</p></noscript>
+
+    <dialog class="site-dialog" id="booking-review" aria-labelledby="booking-review-title">
+        <div class="site-dialog__heading">
+            <h2 id="booking-review-title">مراجعة الموعد</h2>
+            <button class="button button--outline button--icon" type="button" data-dialog-close aria-label="إغلاق" autofocus>
+                <partial name="_Icon" model='"close"' />
+            </button>
+        </div>
+        <dl class="booking-review__details">
+            <div><dt>الطبيب</dt><dd>@Model.Doctor.Name</dd></div>
+            <div><dt>العيادة</dt><dd>@Model.Clinic.Name</dd></div>
+            <div><dt>اليوم</dt><dd data-review-day></dd></div>
+            <div><dt>الوقت</dt><dd data-review-time></dd></div>
+            <div><dt>قيمة الكشف</dt><dd>@Model.Doctor.Fee جنيه</dd></div>
+        </dl>
+        <p>هذه معاينة لاختيار الموعد. لن يُحجز الوقت لدى العيادة.</p>
+        <button class="button button--outline" type="button" data-dialog-close>العودة إلى المواعيد</button>
+    </dialog>
+</section>

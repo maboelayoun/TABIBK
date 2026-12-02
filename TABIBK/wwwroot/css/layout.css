@@ -1,0 +1,52 @@
+.site-shell {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
+}
+
+.site-main { flex: 1; }
+
+.container {
+    inline-size: min(calc(100% - 2 * var(--gutter)), var(--container));
+    margin-inline: auto;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .4rem 1rem;
+    margin-block-end: clamp(1rem, 2.45vw, 1.65rem);
+}
+
+.section-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: clamp(1.42rem, 3.3vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.section-heading h2 .icon {
+    color: var(--teal-outline);
+    inline-size: 1.14em;
+    block-size: 1.14em;
+}
+
+.section-heading--stacked {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .5rem;
+}
+
+.section-heading p {
+    color: var(--text);
+    font-size: clamp(.95rem, 2vw, 1.25rem);
+}
+
+.content-page { padding-block: clamp(2rem, 7vw, 5rem); }
+.content-page h1 { font-size: clamp(1.9rem, 4vw, 3rem); }
+.content-page p { max-inline-size: 65ch; margin-block-start: 1rem; color: var(--text); }

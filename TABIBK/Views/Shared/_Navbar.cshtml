@@ -1,0 +1,28 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var isHome = controller == "Home" && ViewContext.RouteData.Values["action"] as string == "Index";
+    var featuredSearch = DoctorSearchLocation.Featured;
+}
+<header class="site-header">
+    <nav class="site-nav container" aria-label="التنقل الرئيسي" data-navbar>
+        <partial name="_Brand" />
+        <button class="nav-toggle button button--outline button--icon" type="button"
+                aria-controls="site-navigation" aria-expanded="false" aria-label="فتح القائمة" data-nav-toggle hidden>
+            <partial name="_Icon" model='"menu"' />
+        </button>
+        <div id="site-navigation" class="nav-menu" data-nav-menu>
+            <ul class="nav-links">
+                <li><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" aria-current="@(isHome ? "page" : null)">الرئيسية</a></li>
+                <li><a class="nav-link" asp-area="" asp-controller="Search" asp-action="Index"
+                       asp-route-specialty="@featuredSearch.Specialty" asp-route-governorate="@featuredSearch.Governorate"
+                       asp-route-city="@featuredSearch.City" aria-current="@(controller == "Search" ? "page" : null)">ابحث عن طبيب</a></li>
+                <li><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="specialties">التخصصات</a></li>
+                <li><button class="nav-link" type="button" aria-haspopup="dialog" data-dialog-open="help-dialog">كيف نساعدك</button></li>
+            </ul>
+            <a class="nav-account button button--outline" asp-controller="Account" asp-action="Login">
+                <partial name="_Icon" model='"user"' />
+                دخول / تسجيل
+            </a>
+        </div>
+    </nav>
+</header>

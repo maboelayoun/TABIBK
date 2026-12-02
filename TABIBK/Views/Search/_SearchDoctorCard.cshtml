@@ -1,0 +1,28 @@
+@model DoctorSearchResult
+@using System.Globalization
+@{
+    var doctor = Model.Profile.Doctor;
+    var clinicId = Model.Clinic.Id == Model.Profile.Clinics[0].Id ? null : Model.Clinic.Id;
+}
+<article class="search-card" data-doctor="@doctor.Slug" data-fee="@doctor.ConsultationFee">
+    <div class="search-card__intro">
+        <img class="search-card__photo" src="@Url.Content($"~/images/{doctor.Photo}")" asp-append-version="true"
+             width="132" height="132" alt="" loading="lazy" decoding="async" />
+        <div class="search-card__summary">
+            <h3>@doctor.Name <span class="search-card__badge" role="img" aria-label="ملف تجريبي"><partial name="_Icon" model='"badge-check"' /></span></h3>
+            <p class="search-card__title">@doctor.Title</p>
+            <p class="search-card__bio">@(Model.Profile.SearchSummary ?? Model.Profile.Biography[0])</p>
+        </div>
+    </div>
+    <div class="search-card__meta">
+        <p class="search-card__location"><partial name="_Icon" model='"pin"' /> <span>@Model.Location</span></p>
+        <p><partial name="_Icon" model='"coins"' /> <span><small>قيمة الكشف</small><strong>@doctor.Fee جنيه</strong></span></p>
+        <p><partial name="_Icon" model='"calendar"' /> <span><small>أقرب موعد</small>
+            <strong><time datetime="@Model.NextAppointment.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture)">@Model.AppointmentLabel</time></strong>
+        </span></p>
+        <div>
+            <a class="button button--primary search-card__action" asp-controller="Doctors" asp-action="Details"
+               asp-route-slug="@doctor.Slug" asp-route-clinic="@clinicId" aria-label="عرض المواعيد، @doctor.Name">عرض المواعيد</a>
+        </div>
+    </div>
+</article>
