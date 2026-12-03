@@ -20,6 +20,10 @@ public static class DependencyInjection
         s.AddScoped<IUserOtpRepository,
             UserOtpRepository>();
 
+        s.AddScoped<
+    ISpecializationRepository,
+    SpecializationRepository>();
+
         return s;
     }
 }
