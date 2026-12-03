@@ -39,7 +39,7 @@ public class RegisterUserCommandHandler
         }
 
         // TODO: Replace with BCrypt later
-        var passwordHash = request.Password;
+        var passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
 
         var user = new User
         {
