@@ -1,15 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<TargetFramework>net9.0</TargetFramework>
-		<Nullable>enable</Nullable>
 	</PropertyGroup>
 	<ItemGroup>
 	  <PackageReference Include="MailKit" Version="5.0.0" />
+	  <PackageReference Include="Microsoft.Extensions.Options" Version="11.0.0" />
+	  <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.0" />
 	  <PackageReference Include="MimeKit" Version="5.0.0" />
 	  <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.2" />
 	</ItemGroup>
 	<ItemGroup>
-		<FrameworkReference Include="Microsoft.AspNetCore.App" />
 		<ProjectReference Include="..\TABIBK.Application\TABIBK.Application.csproj" />
 		<ProjectReference Include="..\TABIBK.Domain\TABIBK.Domain.csproj" />
 	</ItemGroup>

@@ -229,10 +229,6 @@ button.account-link { min-block-size: 2.75rem; }
 .account-consent > .account-field__error, .account-verification { text-align: center; }
 .account-verification { margin-block-start: -.9em; color: var(--muted); font-size: clamp(.84rem, 1.2vw, 1.1rem); font-weight: 650; }
 .account-feedback { padding: .65rem 1rem; border-radius: var(--radius-control); background: #e5f5ef; color: var(--teal-dark); }
-.account-feedback--error { background: #fceff0; color: #8e2035; }
-.account-feedback .validation-summary-errors { color: inherit; }
-.site-shell--account .field-validation-valid, .site-shell--account .validation-summary-valid { display: none; }
-.account-input:has(.input-validation-error), .account-input:has(+ .field-validation-error) { border-color: #b3283e; }
 
 .account-divider {
     display: flex;

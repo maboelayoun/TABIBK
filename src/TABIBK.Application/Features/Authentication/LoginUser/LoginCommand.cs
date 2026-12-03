@@ -10,5 +10,5 @@ namespace TABIBK.Application.Features.Authentication.LoginUser;
     public record LoginCommand(
         string Email,
         string Password
-    ) : IRequest<LoginResponse?>;
+    ) : IRequest<LoginResponse>;
 

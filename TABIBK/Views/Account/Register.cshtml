@@ -1,8 +1,6 @@
-@model RegisterAccountInput
 @{
     ViewData["Title"] = "إنشاء حساب مريض";
     ViewData["AccountPage"] = "register";
-    var phone = new AccountPhoneField("10XXXXXXXX", Model.PhoneNumber);
     var password = new AccountPasswordField("account-password", "كلمة المرور", "new-password", "استخدم كلمة مرور من ٨ أحرف على الأقل وغير مستخدمة في حساب آخر");
     var confirmation = new AccountPasswordField("account-confirmation", "تأكيد كلمة المرور", "new-password");
 }
@@ -15,38 +13,42 @@
                 <partial name="_Icon" model='"swoosh"' />
             </header>
 
-            <form class="account-form" asp-action="Register" method="post" novalidate>
-                <partial name="_AccountMessages" />
+            <div class="account-form">
                 <div class="account-field">
                     <label for="account-name">الاسم بالكامل</label>
                     <div class="account-field__control">
                         <div class="account-input">
-                            <input asp-for="FullName" id="account-name" autocomplete="name" placeholder="أدخل اسمك بالكامل"
-                                   aria-describedby="account-name-error" maxlength="100" />
+                            <input id="account-name" type="text" autocomplete="name" placeholder="أدخل اسمك بالكامل" />
                         </div>
-                        <span asp-validation-for="FullName" id="account-name-error" class="account-field__error"></span>
                     </div>
                 </div>
-                <partial name="_AccountPhone" model="phone" />
-                <partial name="_AccountEmail" model="new AccountEmailField(Model.Email)" />
+                <partial name="_AccountPhone" model='"10XXXXXXXX"' />
+                <div class="account-field">
+                    <label for="account-email">البريد الإلكتروني <span>(اختياري)</span></label>
+                    <div class="account-field__control">
+                        <div class="account-input">
+                            <input id="account-email" type="email" autocomplete="email" placeholder="name@example.com" dir="ltr" />
+                        </div>
+                    </div>
+                </div>
                 <partial name="_AccountPassword" model="password" />
                 <partial name="_AccountPassword" model="confirmation" />
 
                 <div class="account-consent">
                     <div class="account-check">
-                        <input asp-for="AcceptTerms" id="account-consent" required
-                               aria-labelledby="consent-label consent-terms consent-privacy" aria-describedby="account-consent-error" />
+                        <input id="account-consent" type="checkbox" aria-labelledby="consent-label consent-terms consent-privacy" />
                         <span class="account-consent__copy">
                             <label for="account-consent" id="consent-label">أوافق على</label>
                             <button class="account-link" id="consent-terms" type="button" aria-haspopup="dialog" data-dialog-open="terms-dialog">الشروط والأحكام</button>
                             و<a class="account-link" id="consent-privacy" asp-controller="Home" asp-action="Privacy">سياسة الخصوصية</a>
                         </span>
                     </div>
-                    <span asp-validation-for="AcceptTerms" id="account-consent-error" class="account-field__error"></span>
                 </div>
-                <button class="button button--primary account-submit" type="submit">إنشاء الحساب</button>
-                <p class="account-verification">سنرسل رمز تحقق إلى بريدك الإلكتروني.</p>
-            </form>
+                <button class="button button--primary account-submit" type="button" disabled>إنشاء الحساب</button>
+                <p class="account-verification">
+                    <a class="account-link" asp-action="VerifyEmail">معاينة شاشة رمز التحقق</a>
+                </p>
+            </div>
 
             <p class="account-switch">لديك حساب بالفعل؟ <a class="account-link" asp-action="Login">تسجيل الدخول</a></p>
             <partial name="_JoinAsDoctor" />
