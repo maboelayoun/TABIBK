@@ -1,0 +1,8 @@
+@model EmailAccountInput
+@{
+    ViewData["Title"] = "تأكيد البريد الإلكتروني";
+    ViewData["AccountPage"] = "verify";
+    var page = new AccountEmailAction("EnrollEmail", Model.Email, "أضف بريدك الإلكتروني لتتمكّن من تسجيل الدخول برمز التحقق",
+        Url.Action("Index", "Home")!, "العودة للرئيسية");
+}
+<partial name="_AccountEmailAction" model="page" />

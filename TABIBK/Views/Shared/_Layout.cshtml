@@ -26,6 +26,10 @@
     {
         <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
     }
+    @if (accountPage == "verify")
+    {
+        <link rel="stylesheet" href="~/css/account-verification.css" asp-append-version="true" />
+    }
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="site-shell @(isAccount ? "site-shell--account" : null)">
@@ -34,7 +38,7 @@
     <main id="main-content" class="site-main @(isAccount ? "site-main--account" : null)" tabindex="-1">
         @RenderBody()
     </main>
-    @if (accountPage == "register")
+    @if (accountPage is "register" or "verify")
     {
         <partial name="_AccountLegal" />
     }

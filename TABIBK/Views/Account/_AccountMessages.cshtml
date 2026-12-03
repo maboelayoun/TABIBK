@@ -1,0 +1,9 @@
+@if (TempData["AccountNotice"] is string notice)
+{
+    <p class="account-feedback" role="status">@notice</p>
+}
+@if (TempData["AccountError"] is string error)
+{
+    <p class="account-feedback account-feedback--error" role="alert">@error</p>
+}
+<div asp-validation-summary="ModelOnly" class="account-feedback account-feedback--error" role="alert"></div>
