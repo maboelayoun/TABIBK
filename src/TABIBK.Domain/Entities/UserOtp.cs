@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TABIBK.Domain.Common;
+using TABIBK.Domain.Enums;
 
 namespace TABIBK.Domain.Entities
 {
@@ -18,5 +19,8 @@ namespace TABIBK.Domain.Entities
         public DateTime ExpiresAt { get; set; }
 
         public bool IsUsed { get; set; }
+        public OtpPurpose Purpose { get; set; }
+        public int FailedAttempts { get; set; }
+        public byte[] RowVersion { get; set; } = [];
     }
 }

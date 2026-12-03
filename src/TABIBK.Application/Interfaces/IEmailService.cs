@@ -1,16 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
-namespace TABIBK.Application.Interfaces
+namespace TABIBK.Application.Interfaces;
+
+public interface IEmailService
 {
-    public interface IEmailService
-    {
-        Task SendAsync(
-            string to,
-            string subject,
-            string body);
-    }
+    Task SendAsync(string to, string subject, string body, CancellationToken cancellationToken = default);
 }
