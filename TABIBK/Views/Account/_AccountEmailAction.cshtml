@@ -1,0 +1,19 @@
+@model AccountEmailAction
+<div class="account-page account-page--verify account-page--email-action">
+    <section class="account-panel" aria-labelledby="account-title">
+        <div class="account-panel__inner">
+            <header class="account-heading">
+                <div class="otp-heading__icon"><partial name="_Icon" model='"shield-check"' /></div>
+                <h1 id="account-title">@ViewData["Title"]</h1>
+                <p>@Model.Description</p>
+            </header>
+            <form class="account-form" asp-action="@Model.Action" method="post" novalidate>
+                <partial name="_AccountMessages" />
+                <partial name="_AccountEmail" model="new AccountEmailField(Model.Email)" />
+                <button class="button button--primary account-submit" type="submit">إرسال رمز التحقق</button>
+            </form>
+            <p class="account-switch"><a class="account-link" href="@Model.BackUrl">@Model.BackText</a></p>
+        </div>
+    </section>
+    <partial name="_VerificationAside" />
+</div>
