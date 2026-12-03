@@ -44,26 +44,3 @@ if (otp) {
     });
     render();
 }
-
-const resend = document.querySelector("[data-resend-seconds]");
-if (resend) {
-    const deadline = performance.now() + Number(resend.dataset.resendSeconds) * 1000;
-    const tick = () => {
-        const remaining = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
-        resend.disabled = remaining > 0;
-        if (remaining === 0) {
-            resend.textContent = "إعادة إرسال الرمز";
-            return;
-        }
-
-        const minutes = String(Math.floor(remaining / 60)).padStart(2, "0");
-        const seconds = String(remaining % 60).padStart(2, "0");
-        resend.textContent = "إعادة الإرسال خلال ";
-        const time = document.createElement("bdi");
-        time.dir = "ltr";
-        time.textContent = minutes + ":" + seconds;
-        resend.append(time);
-        window.setTimeout(tick, 1000);
-    };
-    tick();
-}

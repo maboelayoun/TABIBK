@@ -1,8 +1,0 @@
-@model EmailAccountInput
-@{
-    ViewData["Title"] = "الدخول برمز عبر البريد الإلكتروني";
-    ViewData["AccountPage"] = "verify";
-    var page = new AccountEmailAction("CodeLogin", Model.Email, "أدخل بريدك الإلكتروني المؤكّد لتلقي رمز الدخول",
-        Url.Action("Login")!, "العودة لتسجيل الدخول بكلمة المرور");
-}
-<partial name="_AccountEmailAction" model="page" />

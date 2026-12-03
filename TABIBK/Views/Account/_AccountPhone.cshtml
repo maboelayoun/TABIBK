@@ -1,4 +1,4 @@
-@model AccountPhoneField
+@model string
 <div class="account-field">
     <label for="account-phone">رقم الهاتف</label>
     <div class="account-field__control">
@@ -9,10 +9,7 @@
                 </select>
                 <partial name="_Icon" model='"chevron"' />
             </div>
-            <input id="account-phone" name="PhoneNumber" value="@Model.Value" type="tel" dir="ltr"
-                   autocomplete="tel-national" placeholder="@Model.Placeholder"
-                   aria-describedby="account-phone-error" maxlength="40" required />
+            <input id="account-phone" type="tel" dir="ltr" autocomplete="tel-national" placeholder="@Model" />
         </div>
-        @Html.ValidationMessage("PhoneNumber", null, new { id = "account-phone-error", @class = "account-field__error" })
     </div>
 </div>

@@ -26,8 +26,6 @@
     background: #f8fafb;
 }
 .otp-recipient bdi { font-size: clamp(.97rem, 1.85vw, 1.47rem); font-weight: 800; min-inline-size: 0; overflow-wrap: anywhere; }
-.otp-recipient .text-button { font-size: clamp(.78rem, 1.28vw, 1.12rem); }
-.otp-recipient .icon { inline-size: 1.25em; block-size: 1.25em; }
 
 .otp-form { gap: clamp(.95rem, 2.1vw, 2.2rem); }
 .otp-field { display: grid; gap: .65rem; }
@@ -79,17 +77,6 @@
 .otp-field p, .otp-field .account-field__error { text-align: center; }
 .otp-field p { color: var(--muted); font-size: clamp(.9rem, 1.5vw, 1.28rem); font-weight: 650; }
 
-.otp-resend {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: .45rem clamp(.85rem, 3.2vw, 3.1rem);
-    font-size: clamp(.9rem, 1.45vw, 1.25rem);
-    font-weight: 800;
-}
-.otp-resend .button { min-inline-size: min(100%, 19rem); }
-.otp-resend .button:disabled { background: #e3e8eb; }
 .otp-back { text-align: center; font-size: clamp(.96rem, 1.5vw, 1.32rem); }
 .otp-note {
     display: flex;
@@ -115,5 +102,4 @@
     .account-page--verify .account-aside__copy { padding-block-start: clamp(4rem, 7.2vw, 7.35rem); padding-inline: clamp(1rem, 2.25vw, 2.3rem); }
     .account-page--verify .account-aside__copy h2 { font-size: clamp(2rem, 3.24vw, 3.55rem); }
     .account-page--verify .account-aside__image { block-size: min(67%, 57rem); }
-    .account-page--email-action .account-panel { align-content: center; padding-block: 2.3rem; }
 }

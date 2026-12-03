@@ -1,16 +1,22 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TABIBK.Domain.Entities;
 
-namespace TABIBK.Persistence.Configurations;
-
-public class UserOtpConfiguration : IEntityTypeConfiguration<UserOtp>
+public class UserOtpConfiguration
+    : IEntityTypeConfiguration<UserOtp>
 {
-    public void Configure(EntityTypeBuilder<UserOtp> builder)
+    public void Configure(
+        EntityTypeBuilder<UserOtp> builder)
     {
-        builder.Property(otp => otp.Code).HasMaxLength(512).IsRequired();
-        builder.Property(otp => otp.RowVersion).IsRowVersion();
-        builder.HasIndex(otp => new { otp.UserId, otp.CreatedDate });
-        builder.HasOne(otp => otp.User).WithMany().HasForeignKey(otp => otp.UserId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.Code)
+            .HasMaxLength(6)
+            .IsRequired();
+
+        builder.HasOne(x => x.User)
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }
