@@ -3,7 +3,7 @@
     <label for="account-email">البريد الإلكتروني</label>
     <div class="account-field__control">
         <div class="account-input">
-            <input name="Email" id="account-email" type="email" value="@Model.Value" autocomplete="email"
+            <input name="Email" id="account-email" type="email" value="@Model.Value" autocomplete="@Model.Autocomplete"
                    placeholder="name@example.com" dir="ltr" aria-describedby="account-email-error" maxlength="254" required />
         </div>
         @Html.ValidationMessage("Email", null, new { id = "account-email-error", @class = "account-field__error" })

@@ -1,8 +1,0 @@
-@model EmailAccountInput
-@{
-    ViewData["Title"] = "تغيير البريد الإلكتروني";
-    ViewData["AccountPage"] = "verify";
-    var page = new AccountEmailAction("ChangeEmail", Model.Email, "أدخل بريدك الإلكتروني الجديد لتلقي رمز التحقق",
-        Url.Action("VerifyEmail")!, "العودة للتحقق");
-}
-<partial name="_AccountEmailAction" model="page" />

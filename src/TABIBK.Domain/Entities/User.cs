@@ -13,22 +13,16 @@ namespace TABIBK.Domain.Entities
         public string FullName { get; set; } = string.Empty;
 
         public string PhoneNumber { get; set; } = string.Empty;
-        public string? NormalizedPhoneNumber { get; set; }
 
         public string? Email { get; set; }
-        public string? NormalizedEmail { get; set; }
-        public bool IsEmailVerified { get; set; }
 
         public string PasswordHash { get; set; } = string.Empty;
-        public bool HasHashedPassword { get; set; }
 
         public UserRole Role { get; set; }
 
         public bool IsVerified { get; set; }
-        public bool IsPhoneVerified { get; set; }
 
         public bool IsActive { get; set; }
-        public byte[] RowVersion { get; set; } = [];
 
         public ICollection<Patient> Patients { get; set; }
             = new List<Patient>();

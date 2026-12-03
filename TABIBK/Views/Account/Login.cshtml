@@ -3,7 +3,6 @@
     ViewData["Title"] = "تسجيل الدخول";
     ViewData["AccountPage"] = "login";
     var password = new AccountPasswordField("account-password", "كلمة المرور", "current-password");
-    var phone = new AccountPhoneField("01XXXXXXXXX", Model.PhoneNumber);
 }
 <div class="account-page account-page--login">
     <section class="account-panel" aria-labelledby="account-title">
@@ -16,20 +15,16 @@
 
             <form class="account-form" asp-action="Login" method="post" novalidate>
                 <partial name="_AccountMessages" />
-                <partial name="_AccountPhone" model="phone" />
+                <partial name="_AccountEmail" model='new AccountEmailField(Model.Email, "username")' />
                 <partial name="_AccountPassword" model="password" />
                 <div class="account-options">
                     <label class="account-check" for="remember-me">
                         <input asp-for="RememberMe" id="remember-me" />
                         تذكرني
                     </label>
-                    <a class="account-link" asp-action="CodeLogin">نسيت كلمة المرور؟</a>
                 </div>
                 <button class="button button--primary account-submit" type="submit">تسجيل الدخول</button>
             </form>
-
-            <div class="account-divider"><span>أو</span></div>
-            <a class="button button--outline account-alternative" asp-action="CodeLogin">الدخول برمز عبر البريد الإلكتروني</a>
 
             <p class="account-switch">ليس لديك حساب؟ <a class="account-link" asp-action="Register">إنشاء حساب مريض</a></p>
             <partial name="_JoinAsDoctor" />

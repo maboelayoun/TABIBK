@@ -1,15 +1,27 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
-using TABIBK.Application;
+using System.Threading.RateLimiting;
 using TABIBK.Controllers;
-using TABIBK.Infrastructure;
-using TABIBK.Persistence;
+using TABIBK.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
-builder.Services.AddApplication();
-builder.Services.AddPersistence(builder.Configuration);
-builder.Services.AddInfrastructure(builder.Configuration);
+var authApiAddress = builder.Configuration["AuthApi:BaseUrl"];
+builder.Services.AddHttpClient<AccountApiClient>(client =>
+{
+    if (Uri.TryCreate(authApiAddress, UriKind.Absolute, out var address) && address.Scheme is "http" or "https")
+    {
+        client.BaseAddress = new Uri(address.AbsoluteUri.TrimEnd('/') + "/");
+    }
+    client.Timeout = TimeSpan.FromSeconds(30);
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("account", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "local",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 40, Window = TimeSpan.FromMinutes(1) }));
+});
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -19,6 +31,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.SameSite = SameSiteMode.Lax;
         options.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = false;
     })
     .AddCookie(AccountController.PendingScheme, options =>
     {
