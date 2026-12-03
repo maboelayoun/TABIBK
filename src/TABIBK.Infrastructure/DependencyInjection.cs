@@ -15,6 +15,12 @@ public static class DependencyInjection
 
         s.AddScoped<IEmailService,
             EmailService>();
+        s.Configure<JwtSettings>(
+     c.GetSection("JwtSettings"));
+
+        s.AddScoped<IJwtTokenService,
+            JwtTokenService>();
+
         return s;
     }
 }

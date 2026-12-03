@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
+using TABIBK.Application.Features.Authentication.LoginUser;
 using TABIBK.Application.Features.Authentication.RegisterUser;
 using TABIBK.Application.Features.Authentication.VerifyOtp;
 
@@ -41,5 +42,16 @@ public class AuthController : ControllerBase
             Success = result,
             Message = "Account verified successfully."
         });
+    }
+
+
+    [HttpPost("login")]
+    public async Task<IActionResult> Login(
+    LoginCommand command)
+    {
+        var result =
+            await _mediator.Send(command);
+
+        return Ok(result);
     }
 }
