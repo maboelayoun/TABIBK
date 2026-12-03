@@ -215,23 +215,32 @@ button.account-link { min-block-size: 2.75rem; }
 .account-link:hover, .account-link:active { color: var(--teal-dark); text-decoration-thickness: 2px; }
 .account-options, .account-switch, .account-join, .account-consent { font-size: clamp(.95rem, 1.48vw, 1.36rem); }
 
-.account-submit {
+.account-submit, .account-alternative {
     inline-size: 100%;
     min-block-size: clamp(3rem, 4.15vw, 4rem);
     font-size: clamp(1.08rem, 1.72vw, 1.6rem);
     font-weight: 800;
 }
 
+.account-alternative { min-block-size: clamp(3rem, 3.85vw, 3.65rem); border: 2px solid var(--teal); color: var(--teal); }
 .account-page--register .account-submit { min-block-size: clamp(3rem, 3.65vw, 3.5rem); }
 .account-page--register .account-check { justify-content: center; }
 .account-consent__copy { line-height: 1.75; }
 .account-consent > .account-field__error, .account-verification { text-align: center; }
 .account-verification { margin-block-start: -.9em; color: var(--muted); font-size: clamp(.84rem, 1.2vw, 1.1rem); font-weight: 650; }
 .account-feedback { padding: .65rem 1rem; border-radius: var(--radius-control); background: #e5f5ef; color: var(--teal-dark); }
-.account-feedback--error { background: #fceff0; color: #8e2035; }
-.account-feedback .validation-summary-errors { color: inherit; }
-.site-shell--account .field-validation-valid, .site-shell--account .validation-summary-valid { display: none; }
-.account-input:has(.input-validation-error), .account-input:has(+ .field-validation-error) { border-color: #b3283e; }
+
+.account-divider {
+    display: flex;
+    align-items: center;
+    gap: clamp(.65rem, 1.4vw, 1.35rem);
+    margin-block: clamp(.7rem, 1.15vw, 1.05rem);
+    color: var(--muted);
+    font-size: clamp(.98rem, 1.4vw, 1.35rem);
+    font-weight: 650;
+}
+
+.account-divider::before, .account-divider::after { content: ""; flex: 1; block-size: 1px; background: #9aa8b1; }
 
 .account-switch { margin-block: clamp(.75rem, 1.25vw, 1.2rem); color: var(--muted); font-weight: 650; text-align: center; }
 .account-switch .account-link { margin-inline-start: .35em; }
@@ -365,5 +374,5 @@ button.account-link { min-block-size: 2.75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .account-input, .account-submit { transition: none; }
+    .account-input, .account-submit, .account-alternative { transition: none; }
 }
