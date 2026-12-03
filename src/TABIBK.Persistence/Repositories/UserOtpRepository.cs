@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.Linq;
 using System.Threading.Tasks;
 using TABIBK.Application.Interfaces;
 using TABIBK.Domain.Entities;
@@ -28,6 +29,11 @@ public class UserOtpRepository : IUserOtpRepository
             .FirstOrDefaultAsync(x =>
                 x.UserId == userId &&
                 x.Code == code);
+    }
+    public async Task<UserOtp?>GetLatestOtpAsync(int userId)
+    {
+       return await _context.UserOtps.Where(x => x.UserId == userId).OrderByDescending(x=>x.CreatedDate).FirstOrDefaultAsync();
+       
     }
     public async Task SaveChangesAsync()
     {

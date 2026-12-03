@@ -25,6 +25,11 @@ namespace TABIBK.Persistence.Repositories
             return await _context.Users
              .FirstOrDefaultAsync(x => x.PhoneNumber == phoneNumber);
         }
+        public async Task<User> GetByEmailAsync(string Email)
+        {
+            return await _context.Users
+             .FirstOrDefaultAsync(x => x.Email == Email);
+        }
 
         public async Task SaveChangesAsync()
         {
