@@ -10,6 +10,7 @@ namespace TABIBK.Application.Interfaces
     public interface IUserRepository
     {
         Task<User?> GetByPhoneNumberAsync(string phoneNumber);
+        Task<User?> GetByEmailAsync(string Email);
 
         Task AddAsync(User user);
 

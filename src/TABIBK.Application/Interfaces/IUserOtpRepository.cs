@@ -10,6 +10,6 @@ public interface IUserOtpRepository
     Task<UserOtp?> GetActiveOtpAsync(
         int userId,
         string code);
-
+    Task<UserOtp?>GetLatestOtpAsync(int userId);
     Task SaveChangesAsync();
 }

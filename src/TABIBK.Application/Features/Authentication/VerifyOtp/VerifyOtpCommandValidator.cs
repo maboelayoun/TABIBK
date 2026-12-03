@@ -7,7 +7,7 @@ public class VerifyOtpCommandValidator
 {
     public VerifyOtpCommandValidator()
     {
-        RuleFor(x => x.PhoneNumber)
+        RuleFor(x => x.Email)
             .NotEmpty();
 
         RuleFor(x => x.Code)

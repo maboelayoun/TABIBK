@@ -67,7 +67,8 @@ public class RegisterUserCommandHandler
             ExpiresAt = DateTime.UtcNow.AddMinutes(5),
             IsUsed = false
         };
-
+        DateTime x = DateTime.Now;
+        DateTime y = DateTime.Now.AddMinutes(5);
         await _userOtpRepository.AddAsync(otp);
 
         await _userOtpRepository.SaveChangesAsync();

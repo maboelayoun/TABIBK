@@ -3,6 +3,6 @@
 namespace TABIBK.Application.Features.Authentication.VerifyOtp;
 
 public record VerifyOtpCommand(
-    string PhoneNumber,
+    string Email,
     string Code
 ) : IRequest<bool>;
