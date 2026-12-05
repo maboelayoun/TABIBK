@@ -6,4 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\src\TABIBK.Application\TABIBK.Application.csproj" />
+    <ProjectReference Include="..\src\TABIBK.Infrastructure\TABIBK.Infrastructure.csproj" />
+    <ProjectReference Include="..\src\TABIBK.Persistence\TABIBK.Persistence.csproj" />
+  </ItemGroup>
+
 </Project>

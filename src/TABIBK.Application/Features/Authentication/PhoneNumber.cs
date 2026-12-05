@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 
-namespace TABIBK.Models;
+namespace TABIBK.Application.Features.Authentication;
 
 public static class PhoneNumber
 {

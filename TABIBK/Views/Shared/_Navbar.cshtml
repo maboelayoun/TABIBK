@@ -18,6 +18,10 @@
                        asp-route-city="@featuredSearch.City" aria-current="@(controller == "Search" ? "page" : null)">ابحث عن طبيب</a></li>
                 <li><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="specialties">التخصصات</a></li>
                 <li><button class="nav-link" type="button" aria-haspopup="dialog" data-dialog-open="help-dialog">كيف نساعدك</button></li>
+                @if (User.Identity?.IsAuthenticated == true && !User.HasClaim(TABIBK.Controllers.AccountController.VerifiedEmailClaim, "true"))
+                {
+                    <li><a class="nav-link" asp-controller="Account" asp-action="EnrollEmail">تأكيد البريد الإلكتروني</a></li>
+                }
             </ul>
             @if (User.Identity?.IsAuthenticated == true)
             {

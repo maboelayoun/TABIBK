@@ -7,4 +7,4 @@ public record RegisterUserCommand(
     string PhoneNumber,
     string Password,
     string? Email
-) : IRequest<int>;
+) : IRequest<AccountResult>;
