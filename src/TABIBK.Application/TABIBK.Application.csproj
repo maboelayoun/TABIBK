@@ -1,7 +1,7 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net9.0</TargetFramework><Nullable>enable</Nullable></PropertyGroup><ItemGroup>
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net9.0</TargetFramework></PropertyGroup><ItemGroup>
   <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
   <PackageReference Include="FluentValidation" Version="12.2.0" />
   <PackageReference Include="MediatR" Version="15.0.0" />
   <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.0" />
   <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
-</ItemGroup><ItemGroup><ProjectReference Include="..\TABIBK.Domain\TABIBK.Domain.csproj" /></ItemGroup><ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /></ItemGroup></Project>
+</ItemGroup><ItemGroup><ProjectReference Include="..\TABIBK.Domain\TABIBK.Domain.csproj" /></ItemGroup></Project>
