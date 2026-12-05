@@ -1,3 +1,4 @@
+@model VerifyAccountViewModel
 @{
     ViewData["Title"] = "تأكيد البريد الإلكتروني";
     ViewData["AccountPage"] = "verify";
@@ -8,19 +9,20 @@
             <header class="account-heading">
                 <div class="otp-heading__icon"><partial name="_Icon" model='"shield-check"' /></div>
                 <h1 id="account-title">@ViewData["Title"]</h1>
-                <p>معاينة تصميم تأكيد البريد الإلكتروني</p>
+                <p>أدخل رمز التحقق المرسل إلى بريدك الإلكتروني</p>
             </header>
 
             <div class="otp-recipient">
-                <bdi dir="ltr">m•••&#64;example.com</bdi>
+                <bdi dir="ltr">@Model.MaskedEmail</bdi>
             </div>
 
-            <div class="account-form otp-form">
+            <form class="account-form otp-form" asp-action="VerifyEmail" method="post" novalidate>
+                <partial name="_AccountMessages" />
                 <div class="otp-field">
                     <label for="account-code">رمز التحقق</label>
                     <div class="otp-code" data-otp-code dir="ltr">
-                        <input id="account-code" autocomplete="off" type="text" inputmode="numeric"
-                               maxlength="6" aria-describedby="otp-code-hint" />
+                        <input id="account-code" name="Code" autocomplete="one-time-code" type="text" inputmode="numeric"
+                               maxlength="6" required aria-describedby="otp-code-hint otp-code-error" />
                         <div class="otp-code__cells" aria-hidden="true" hidden>
                             @for (var index = 0; index < 6; index++)
                             {
@@ -29,12 +31,14 @@
                         </div>
                     </div>
                     <p id="otp-code-hint">أدخل الرمز المكوّن من ٦ أرقام</p>
+                    @Html.ValidationMessage("Code", null, new { id = "otp-code-error", @class = "account-field__error" })
                 </div>
-                <button class="button button--primary account-submit" type="button" disabled>
+                <button class="button button--primary account-submit" type="submit">
                     تأكيد البريد الإلكتروني
                 </button>
-            </div>
+            </form>
 
+            <p class="otp-back">لم يصلك الرمز؟ افحص مجلد البريد غير المرغوب فيه.</p>
             <p class="otp-back"><a class="account-link" asp-action="Register">العودة للتسجيل</a></p>
             <p class="otp-note"><partial name="_Icon" model='"lock"' /> لا تشارك رمز التحقق مع أي شخص</p>
         </div>

@@ -1,8 +1,8 @@
+@model LoginAccountInput
 @{
     ViewData["Title"] = "تسجيل الدخول";
     ViewData["AccountPage"] = "login";
     var password = new AccountPasswordField("account-password", "كلمة المرور", "current-password");
-    var resetNotice = new AccountNotice("password-reset", "استعادة كلمة المرور", "هذه الشاشة مخصّصة لمعاينة التصميم.");
 }
 <div class="account-page account-page--login">
     <section class="account-panel" aria-labelledby="account-title">
@@ -13,22 +13,18 @@
                 <partial name="_Icon" model='"swoosh"' />
             </header>
 
-            <div class="account-form">
-                <partial name="_AccountPhone" model='"01XXXXXXXXX"' />
+            <form class="account-form" asp-action="Login" method="post" novalidate>
+                <partial name="_AccountMessages" />
+                <partial name="_AccountEmail" model='new AccountEmailField(Model.Email, "username")' />
                 <partial name="_AccountPassword" model="password" />
                 <div class="account-options">
                     <label class="account-check" for="remember-me">
-                        <input id="remember-me" type="checkbox" />
+                        <input asp-for="RememberMe" id="remember-me" />
                         تذكرني
                     </label>
-                    <button class="account-link" type="button" aria-haspopup="dialog" data-dialog-open="@resetNotice.Id">نسيت كلمة المرور؟</button>
                 </div>
-                <button class="button button--primary account-submit" type="button" disabled>تسجيل الدخول</button>
-                <p class="account-verification">معاينة التصميم</p>
-            </div>
-
-            <div class="account-divider"><span>أو</span></div>
-            <a class="button button--outline account-alternative" asp-action="VerifyEmail">معاينة شاشة رمز التحقق</a>
+                <button class="button button--primary account-submit" type="submit">تسجيل الدخول</button>
+            </form>
 
             <p class="account-switch">ليس لديك حساب؟ <a class="account-link" asp-action="Register">إنشاء حساب مريض</a></p>
             <partial name="_JoinAsDoctor" />
@@ -37,4 +33,3 @@
     </section>
     <partial name="_AccountAside" model="false" />
 </div>
-<partial name="_AccountNotice" model="resetNotice" />
