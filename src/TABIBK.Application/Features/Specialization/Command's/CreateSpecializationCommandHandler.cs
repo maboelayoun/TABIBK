@@ -24,7 +24,8 @@ public class CreateSpecializationCommandHandler
         {
             NameAr = request.NameAr,
             NameEn = request.NameEn,
-            IsActive=true
+            IconUrl = request.IconUrl,
+            IsActive =true
         };
 
         await _repository.AddAsync(

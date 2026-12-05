@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.Linq;
 using System.Threading.Tasks;
 using TABIBK.Application.Interfaces;
 using TABIBK.Domain.Entities;
@@ -27,8 +28,10 @@ namespace TABIBK.Persistence.Repositories
         }
         public async Task<User> GetByEmailAsync(string Email)
         {
-            return await _context.Users
-             .FirstOrDefaultAsync(x => x.Email == Email);
+            //this solution temparay untile handle only one email shoulb register
+           return await _context.Users.Where(x => x.Email == Email).OrderByDescending(x=>x.Id).FirstOrDefaultAsync();
+            //return await _context.Users
+            // .FirstOrDefaultAsync(x => x.Email == Email);
         }
 
         public async Task SaveChangesAsync()

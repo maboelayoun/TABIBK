@@ -8,5 +8,6 @@ public record UpdateSpecializationCommand(
     string NameAr,
     string NameEn,
     DateTime UpdatedDate,
-    bool IsActive
+    bool IsActive,
+    string? IconUrl
 ) : IRequest<bool>;

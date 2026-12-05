@@ -31,6 +31,7 @@ public class UpdateSpecializationCommandHandler
         specialization.NameEn = request.NameEn;
         specialization.UpdatedDate = DateTime.Now;
         specialization.IsActive = request.IsActive;
+        specialization.IconUrl = request.IconUrl;
 
         await _repository.SaveChangesAsync();
 

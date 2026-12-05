@@ -2,7 +2,8 @@
 
 public record CreateSpecializationCommand(
     string NameAr,
-    string NameEn
-  
-  
+    string NameEn,
+     string? IconUrl
+
+
 ) : IRequest<int>;

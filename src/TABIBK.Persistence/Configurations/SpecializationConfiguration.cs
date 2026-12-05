@@ -20,6 +20,9 @@ public class SpecializationConfiguration
             .HasMaxLength(150)
             .IsRequired();
 
+        builder.Property(x => x.IconUrl)
+       .HasMaxLength(500);
+
         builder.Property(x => x.IsActive)
         .IsRequired();
 
