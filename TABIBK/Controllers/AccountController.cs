@@ -9,7 +9,4 @@ public class AccountController : Controller
 
     [HttpGet("account/register")]
     public IActionResult Register() => View();
-
-    [HttpGet("account/verify-email")]
-    public IActionResult VerifyEmail() => View();
 }

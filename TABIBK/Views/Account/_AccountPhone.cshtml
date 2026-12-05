@@ -9,7 +9,9 @@
                 </select>
                 <partial name="_Icon" model='"chevron"' />
             </div>
-            <input id="account-phone" type="tel" dir="ltr" autocomplete="tel-national" placeholder="@Model" />
+            <input id="account-phone" type="tel" dir="ltr" autocomplete="tel-national" placeholder="@Model"
+                   aria-describedby="account-phone-error" data-account-field="phone" required />
         </div>
+        <p id="account-phone-error" class="account-field__error" hidden></p>
     </div>
 </div>
