@@ -19,10 +19,15 @@ namespace TABIBK.Domain.Entities
         public int SpecializationId { get; set; }
 
         public string City { get; set; } = string.Empty;
+        public string ProfessionalTitle { get; set; } = string.Empty;
+        public int YearsOfExperience { get; set; } 
 
         public string PersonalPhotoPath { get; set; } = string.Empty;
 
         public string LicenseFilePath { get; set; } = string.Empty;
+        public string? OtpCode { get; set; }
+        public DateTime? OtpExpiry { get; set; }
+        public bool IsEmailVerified { get; set; }
 
         public DoctorRequestStatus Status { get; set; }
     }
