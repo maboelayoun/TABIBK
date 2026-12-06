@@ -25,7 +25,7 @@ public static class DependencyInjection
     SpecializationRepository>();
 
         s.AddScoped<IDoctorRequestRepository, DoctorRequestRepository>();
-
+        s.AddScoped<IDoctorRepository, DoctorRepository>();
         return s;
     }
 }

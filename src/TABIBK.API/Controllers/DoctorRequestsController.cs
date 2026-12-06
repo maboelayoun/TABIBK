@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
+using TABIBK.Application.Features.DoctorRequests.ApproveDoctorRequest;
 using TABIBK.Application.Features.DoctorRequests.CreateDoctorRequest;
 
 namespace TABIBK.API.Controllers;
@@ -44,5 +45,18 @@ public class DoctorRequestsController
             return BadRequest("Invalid OTP");
 
         return Ok("Email verified successfully");
+    }
+
+    [HttpPost("{id}/approve")]
+    public async Task<IActionResult> Approve(int id)
+    {
+        var result = await _mediator.Send(
+            new ApproveDoctorRequestCommand(id));
+
+        return Ok(new
+        {
+            Message = "Doctor request approved successfully.",
+            DoctorId = result
+        });
     }
 }

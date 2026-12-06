@@ -18,6 +18,7 @@ namespace TABIBK.Domain.Entities
         public Specialization Specialization { get; set; } = null!;
 
         public string ProfessionalTitle { get; set; } = string.Empty;
+        public string City { get; set; } = string.Empty;
 
         public decimal ConsultationFee { get; set; }
 

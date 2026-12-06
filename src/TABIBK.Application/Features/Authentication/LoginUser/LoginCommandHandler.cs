@@ -26,10 +26,10 @@ public class LoginCommandHandler
         CancellationToken cancellationToken)
     {
         var user = await _userRepository
-            .GetByEmailAsync(request.Email);
+            .GetByPhoneNumberAsync(request.PhoneNumber);
 
         if (user is null)
-            throw new Exception("Invalid email or password");
+            throw new Exception("Invalid PhoneNumber or password");
 
         if (!user.IsVerified)
             throw new Exception("Account is not verified");
@@ -40,7 +40,7 @@ public class LoginCommandHandler
         // مؤقتاً
         var isValidPassword = BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash);
         if (!isValidPassword)
-            throw new Exception("Invalid email or password");
+            throw new Exception("Invalid GetByPhoneNumberAsync or password");
 
         var token =
             _jwtTokenService.GenerateToken(user);

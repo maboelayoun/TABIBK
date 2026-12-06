@@ -23,6 +23,7 @@ namespace TABIBK.Domain.Entities
         public bool IsVerified { get; set; }
 
         public bool IsActive { get; set; }
+        public Doctor? Doctor { get; set; }
 
         public ICollection<Patient> Patients { get; set; }
             = new List<Patient>();

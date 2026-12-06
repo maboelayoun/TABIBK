@@ -171,6 +171,11 @@ namespace TABIBK.Persistence.Migrations
                     b.Property<string>("Bio")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<decimal>("ConsultationFee")
                         .HasColumnType("decimal(18,2)");
 
@@ -184,7 +189,8 @@ namespace TABIBK.Persistence.Migrations
 
                     b.Property<string>("ProfileImage")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<int>("SpecializationId")
                         .HasColumnType("int");
@@ -567,15 +573,15 @@ namespace TABIBK.Persistence.Migrations
             modelBuilder.Entity("TABIBK.Domain.Entities.Doctor", b =>
                 {
                     b.HasOne("TABIBK.Domain.Entities.Specialization", "Specialization")
-                        .WithMany()
+                        .WithMany("Doctors")
                         .HasForeignKey("SpecializationId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("TABIBK.Domain.Entities.User", "User")
-                        .WithOne()
+                        .WithOne("Doctor")
                         .HasForeignKey("TABIBK.Domain.Entities.Doctor", "UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Specialization");
@@ -643,8 +649,15 @@ namespace TABIBK.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("TABIBK.Domain.Entities.Specialization", b =>
+                {
+                    b.Navigation("Doctors");
+                });
+
             modelBuilder.Entity("TABIBK.Domain.Entities.User", b =>
                 {
+                    b.Navigation("Doctor");
+
                     b.Navigation("Patients");
                 });
 #pragma warning restore 612, 618
