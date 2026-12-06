@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using TABIBK.Application.Features.DoctorRequests.ApproveDoctorRequest;
 using TABIBK.Application.Features.DoctorRequests.CreateDoctorRequest;
+using TABIBK.Application.Features.DoctorRequests.RejectDoctorRequest;
 
 namespace TABIBK.API.Controllers;
 
@@ -58,5 +59,18 @@ public class DoctorRequestsController
             Message = "Doctor request approved successfully.",
             DoctorId = result
         });
+    }
+
+    [HttpPost("{id}/reject")]
+    public async Task<IActionResult> Reject(
+    int id,
+    [FromBody] RejectDoctorRequestCommand command)
+    {
+        if (id != command.DoctorRequestId)
+            return BadRequest();
+
+        var result = await _mediator.Send(command);
+
+        return Ok(result);
     }
 }

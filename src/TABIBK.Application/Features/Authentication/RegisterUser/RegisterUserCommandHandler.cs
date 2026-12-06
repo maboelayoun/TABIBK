@@ -73,19 +73,95 @@ public class RegisterUserCommandHandler
 
         await _userOtpRepository.SaveChangesAsync();
 
+        //await _emailService.SendAsync(
+        //    user.Email!,
+        //    "TABIBK Verification Code",
+        //    $"""
+        //    <h2>Welcome to TABIBK</h2>
+
+        //    <p>Your verification code is:</p>
+
+        //    <h1>{otpCode}</h1>
+
+        //    <p>This code expires in 5 minutes.</p>
+        //    """);
+        #region Send Email
         await _emailService.SendAsync(
-            user.Email!,
-            "TABIBK Verification Code",
-            $"""
-            <h2>Welcome to TABIBK</h2>
+    user.Email!,
+    "Verify Your Email Address - TABIBK",
+    $@"
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset='UTF-8'>
+</head>
+<body style='margin:0;padding:0;background-color:#f4f7fb;font-family:Arial,sans-serif;'>
 
-            <p>Your verification code is:</p>
+<div style='max-width:600px;margin:30px auto;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.08);'>
 
-            <h1>{otpCode}</h1>
+    <div style='background:#0077B6;padding:30px;text-align:center;'>
+        <h1 style='color:#ffffff;margin:0;'>TABIBK</h1>
+        <p style='color:#eaf6ff;margin-top:10px;'>
+            Healthcare Appointment Platform
+        </p>
+    </div>
 
-            <p>This code expires in 5 minutes.</p>
-            """);
+    <div style='padding:40px;'>
 
+        <h2 style='color:#333;'>Welcome to TABIBK 👨‍⚕️</h2>
+
+        <p style='color:#555;line-height:1.8;'>
+            Thank you for registering with TABIBK.
+            To complete your registration, please verify your email address using the code below.
+        </p>
+
+        <div style='text-align:center;margin:35px 0;'>
+
+            <div style='display:inline-block;
+                        background:#f8fafc;
+                        border:2px dashed #0077B6;
+                        padding:20px 40px;
+                        border-radius:12px;'>
+
+                <span style='font-size:34px;
+                             font-weight:bold;
+                             letter-spacing:8px;
+                             color:#0077B6;'>
+                    {otpCode}
+                </span>
+
+            </div>
+
+        </div>
+
+        <p style='color:#555;line-height:1.8;'>
+            This verification code will expire in
+            <strong>5 minutes</strong>.
+        </p>
+
+        <p style='color:#555;line-height:1.8;'>
+            If you did not request this verification, you can safely ignore this email.
+        </p>
+
+    </div>
+
+    <div style='background:#f8f9fa;
+                text-align:center;
+                padding:20px;
+                color:#888;
+                font-size:12px;'>
+
+        © TABIBK Healthcare Platform<br/>
+        Connecting Patients with Trusted Healthcare Professionals
+
+    </div>
+
+</div>
+
+</body>
+</html>"
+);
+        #endregion
         return user.Id;
     }
 }
