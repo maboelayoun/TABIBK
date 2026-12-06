@@ -2,8 +2,6 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TABIBK.Domain.Entities;
 
-namespace TABIBK.Persistence.Configurations;
-
 public class DoctorConfiguration : IEntityTypeConfiguration<Doctor>
 {
     public void Configure(EntityTypeBuilder<Doctor> builder)
@@ -11,19 +9,22 @@ public class DoctorConfiguration : IEntityTypeConfiguration<Doctor>
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.ProfessionalTitle)
+            .IsRequired()
             .HasMaxLength(200);
 
-        builder.Property(x => x.ConsultationFee)
-            .HasColumnType("decimal(18,2)");
+        builder.Property(x => x.City)
+            .IsRequired()
+            .HasMaxLength(100);
+
+        builder.Property(x => x.ProfileImage)
+            .HasMaxLength(500);
 
         builder.HasOne(x => x.User)
-            .WithOne()
-            .HasForeignKey<Doctor>(x => x.UserId)
-            .OnDelete(DeleteBehavior.NoAction);
+            .WithOne(x => x.Doctor)
+            .HasForeignKey<Doctor>(x => x.UserId);
 
         builder.HasOne(x => x.Specialization)
-            .WithMany()
-            .HasForeignKey(x => x.SpecializationId)
-            .OnDelete(DeleteBehavior.NoAction);
+            .WithMany(x => x.Doctors)
+            .HasForeignKey(x => x.SpecializationId);
     }
 }

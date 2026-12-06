@@ -8,7 +8,7 @@ public class LoginCommandValidator
 {
     public LoginCommandValidator()
     {
-        RuleFor(x => x.Email)
+        RuleFor(x => x.PhoneNumber)
             .NotEmpty()
             .EmailAddress();
 

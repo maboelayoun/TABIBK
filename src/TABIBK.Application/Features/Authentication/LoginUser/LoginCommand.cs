@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace TABIBK.Application.Features.Authentication.LoginUser;
 
     public record LoginCommand(
-        string Email,
+        string PhoneNumber,
         string Password
     ) : IRequest<LoginResponse>;
 

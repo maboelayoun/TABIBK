@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TABIBK.Application.Interfaces;
 using TABIBK.Domain.Entities;
+using TABIBK.Domain.Enums;
 using TABIBK.Persistence.Context;
 
 namespace TABIBK.Persistence.Repositories
@@ -38,6 +39,13 @@ namespace TABIBK.Persistence.Repositories
         {
             return await _context.DoctorRequests
                 .Where(x => x.PhoneNumber == PhoneNumber).OrderByDescending(x=>x.CreatedDate).FirstOrDefaultAsync();
+        }
+
+        public async Task<List<DoctorRequest>> GetPendingAsync()
+        {
+            return await _context.DoctorRequests
+                .Where(x => x.Status == DoctorRequestStatus.Pending)
+                .ToListAsync();
         }
         public async Task SaveChangesAsync()
         {

@@ -15,5 +15,7 @@ namespace TABIBK.Domain.Entities
         public string? IconUrl { get; set; }
 
         public bool IsActive { get; set; } = true;
+        public ICollection<Doctor> Doctors { get; set; }
+    = new List<Doctor>();
     }
 }
