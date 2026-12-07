@@ -46,7 +46,7 @@ public class AuthController : ControllerBase
 
 
     [HttpPost("login")]
-    public async Task<IActionResult> Login(
+    public async Task<IActionResult> Login([FromBody]
     LoginCommand command)
     {
         var result =
@@ -54,4 +54,12 @@ public class AuthController : ControllerBase
 
         return Ok(result);
     }
+
+    [HttpGet("test")]
+    public IActionResult Test()
+    {
+        return Ok("Working");
+    }
+
+
 }
