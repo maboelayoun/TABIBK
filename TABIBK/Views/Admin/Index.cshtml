@@ -1,0 +1,162 @@
+@model TABIBK.Models.Admin.AdminDashboardViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "لوحة التحكم";
+
+    string[] avatarTones = { "tone-blue", "tone-violet", "tone-green", "tone-rose" };
+
+    (string css, string icon, string text) BookingStatus(string s) => s switch
+    {
+        "Confirmed" => ("status--ok", "bi-check2", "مؤكد"),
+        "Pending"   => ("status--wait", "bi-clock", "قيد الانتظار"),
+        _           => ("status--done", "bi-check2", "مكتمل")
+    };
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1 class="admin-title">لوحة التحكم</h1>
+        <p class="admin-subtitle">أهلاً @Model.AdminName، إليك ملخص نشاط المنصة اليوم</p>
+    </div>
+    <select class="form-select admin-period" aria-label="الفترة">
+        <option>هذا الشهر</option>
+        <option>هذا الأسبوع</option>
+        <option>اليوم</option>
+    </select>
+</div>
+
+<!-- البطاقات الإحصائية -->
+<section class="row g-3 mb-4" aria-label="إحصائيات سريعة">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-card__icon tone-orange"><i class="bi bi-clipboard2-check"></i></span>
+            <div>
+                <div class="stat-card__label">طلبات قيد المراجعة</div>
+                <div class="stat-card__value">@Model.PendingDoctorRequests</div>
+                <div class="stat-card__note">بانتظار المراجعة</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-card__icon tone-blue"><i class="bi bi-heart-pulse"></i></span>
+            <div>
+                <div class="stat-card__label">الأطباء النشطون</div>
+                <div class="stat-card__value">@Model.ActiveDoctors</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-card__icon tone-green"><i class="bi bi-people"></i></span>
+            <div>
+                <div class="stat-card__label">المرضى المسجلون</div>
+                <div class="stat-card__value">@Model.RegisteredPatients.ToString("N0")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-card__icon tone-violet"><i class="bi bi-calendar-week"></i></span>
+            <div>
+                <div class="stat-card__label">إجمالي الحجوزات</div>
+                <div class="stat-card__value">@Model.TotalBookings.ToString("N0")</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- طلبات انضمام الأطباء -->
+<section class="admin-card mb-4" aria-labelledby="requests-title">
+    <header class="admin-card__head">
+        <span class="admin-card__icon tone-green"><i class="bi bi-person-plus"></i></span>
+        <div class="flex-grow-1">
+            <h2 id="requests-title" class="admin-card__title">طلبات انضمام الأطباء</h2>
+            <p class="admin-card__sub">راجع الطلبات الجديدة واطلع على بيانات الأطباء</p>
+        </div>
+        <a class="admin-link" asp-action="DoctorRequests">عرض الكل <i class="bi bi-chevron-left"></i></a>
+    </header>
+
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>الطبيب</th>
+                    <th>التخصص</th>
+                    <th>تاريخ الطلب</th>
+                    <th>الحالة</th>
+                    <th>الإجراء</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < Model.DoctorRequests.Count; i++)
+                {
+                    var r = Model.DoctorRequests[i];
+                    <tr>
+                        <td>
+                            <span class="d-inline-flex align-items-center gap-2">
+                                <span class="avatar @avatarTones[i % avatarTones.Length]">@(r.DoctorName.Replace("د. ", "")[..1])</span>
+                                <strong>@r.DoctorName</strong>
+                            </span>
+                        </td>
+                        <td>@r.Specialty</td>
+                        <td>@r.RequestDate</td>
+                        <td><span class="status status--review">@r.Status</span></td>
+                        <td><a class="btn btn-outline-primary btn-sm" asp-action="DoctorRequests" asp-route-id="@r.Id">عرض الطلب</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="row g-4">
+    <!-- إجراءات سريعة -->
+    <div class="col-12 col-xl-5">
+        <section class="admin-card h-100" aria-labelledby="quick-title">
+            <header class="admin-card__head">
+                <span class="admin-card__icon tone-green"><i class="bi bi-lightning-charge"></i></span>
+                <h2 id="quick-title" class="admin-card__title">إجراءات سريعة</h2>
+            </header>
+            <div class="d-grid gap-2">
+                <a class="quick-action" asp-action="Specialties"><i class="bi bi-plus-square"></i><span>إضافة تخصص</span></a>
+                <a class="quick-action" asp-action="DoctorRequests"><i class="bi bi-clipboard2-check"></i><span>مراجعة طلبات الأطباء</span></a>
+                <a class="quick-action" asp-action="Doctors"><i class="bi bi-people"></i><span>إدارة الأطباء</span></a>
+            </div>
+        </section>
+    </div>
+
+    <!-- آخر الحجوزات -->
+    <div class="col-12 col-xl-7">
+        <section class="admin-card h-100" aria-labelledby="bookings-title">
+            <header class="admin-card__head">
+                <span class="admin-card__icon tone-green"><i class="bi bi-calendar-week"></i></span>
+                <h2 id="bookings-title" class="admin-card__title">آخر الحجوزات</h2>
+            </header>
+            <div class="table-responsive">
+                <table class="table admin-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>المريض</th>
+                            <th>الطبيب</th>
+                            <th>الموعد</th>
+                            <th>الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in Model.LatestBookings)
+                        {
+                            var st = BookingStatus(b.Status);
+                            <tr>
+                                <td>@b.PatientName</td>
+                                <td>@b.DoctorName</td>
+                                <td class="text-nowrap">@b.Date</td>
+                                <td><span class="status @st.css"><i class="bi @st.icon"></i> @st.text</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>

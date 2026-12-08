@@ -6,6 +6,7 @@ using System.Text.Json;
 using TABIBK.Models;
 using TABIBK.Models.Responses;
 using TABIBK.Models.ViewModels;
+using YourProject.Models.ApiResponses;
 
 public class AccountController : Controller
 {
@@ -40,11 +41,11 @@ public class AccountController : Controller
 
         if (!response.IsSuccessStatusCode)
         {
-            // للتشخيص أثناء التطوير
-            var error = await response.Content.ReadAsStringAsync();
-            Console.WriteLine($"Register failed: {(int)response.StatusCode} {error}");
+            var errorResponse =
+                await response.Content.ReadFromJsonAsync<ApiErrorResponse>();
 
-            ModelState.AddModelError(string.Empty, "تعذر إنشاء الحساب، تأكد من البيانات وحاول مرة أخرى");
+            TempData["Error"] = errorResponse?.Message;
+
             return View(model);
         }
 
@@ -96,12 +97,13 @@ public class AccountController : Controller
         await SignInUserAsync(result, model.PhoneNumber);
         return RedirectToAction("Index", "Home");
     }
-    [HttpPost]
+ 
     [HttpGet]
     public IActionResult Login()
     {
         return View();
     }
+    [HttpPost]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
         if (!ModelState.IsValid)
@@ -137,6 +139,7 @@ public class AccountController : Controller
         // تخزين الـ token
         await SignInUserAsync(result, model.PhoneNumber);
         return RedirectToAction("Index", "Home");
+       // return RedirectToAction("Index", "Admin");
 
   
     }

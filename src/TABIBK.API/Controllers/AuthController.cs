@@ -1,6 +1,8 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Threading.Tasks;
+using TABIBK.Application.Common.Exceptions;
 using TABIBK.Application.Features.Authentication.LoginUser;
 using TABIBK.Application.Features.Authentication.RegisterUser;
 using TABIBK.Application.Features.Authentication.VerifyOtp;
@@ -20,17 +22,14 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
-    public async Task<IActionResult> Register(
-        RegisterUserCommand command)
+    public async Task<IActionResult> Register(RegisterUserCommand command)
     {
         var userId = await _mediator.Send(command);
 
         return Ok(new
         {
             Message = "Verification code sent successfully.",
-            UserId = userId,
-            Email=command.Email
-            
+            UserId = userId
         });
     }
 

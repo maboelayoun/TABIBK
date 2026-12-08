@@ -1,0 +1,45 @@
+@model List<TABIBK.Models.Admin.BookingRow>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "الحجوزات";
+
+    (string css, string icon, string text) StatusOf(string s) => s switch
+    {
+        "Confirmed" => ("status--ok", "bi-check2", "مؤكد"),
+        "Pending"   => ("status--wait", "bi-clock", "قيد الانتظار"),
+        _           => ("status--done", "bi-check2", "مكتمل")
+    };
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1 class="admin-title">الحجوزات</h1>
+        <p class="admin-subtitle">كل حجوزات المرضى مع الأطباء</p>
+    </div>
+</div>
+
+<section class="admin-card">
+    <div class="admin-toolbar">
+        <input type="search" class="form-control admin-search" placeholder="ابحث باسم المريض أو الطبيب"
+               data-filter-table="#bookings-table" aria-label="بحث" />
+    </div>
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0" id="bookings-table">
+            <thead>
+                <tr><th>المريض</th><th>الطبيب</th><th>الموعد</th><th>الحالة</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model)
+                {
+                    var st = StatusOf(b.Status);
+                    <tr>
+                        <td>@b.PatientName</td>
+                        <td>@b.DoctorName</td>
+                        <td class="text-nowrap">@b.Date</td>
+                        <td><span class="status @st.css"><i class="bi @st.icon"></i> @st.text</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

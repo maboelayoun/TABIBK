@@ -1,0 +1,41 @@
+@model TABIBK.Models.Admin.SettingsViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "الإعدادات";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1 class="admin-title">الإعدادات</h1>
+        <p class="admin-subtitle">بيانات المنصة وبيانات التواصل مع الدعم</p>
+    </div>
+</div>
+
+@if (TempData["Msg"] is string msg)
+{
+    <div class="alert alert-success" role="status">@msg</div>
+}
+
+<section class="admin-card admin-form-card">
+    <form asp-action="Settings" method="post" class="d-grid gap-3">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div>
+            <label asp-for="PlatformName" class="form-label">اسم المنصة</label>
+            <input asp-for="PlatformName" class="form-control" />
+            <span asp-validation-for="PlatformName" class="text-danger small"></span>
+        </div>
+        <div>
+            <label asp-for="SupportPhone" class="form-label">رقم الدعم</label>
+            <input asp-for="SupportPhone" class="form-control" dir="ltr" />
+            <span asp-validation-for="SupportPhone" class="text-danger small"></span>
+        </div>
+        <div>
+            <label asp-for="SupportEmail" class="form-label">بريد الدعم <span class="text-muted">(اختياري)</span></label>
+            <input asp-for="SupportEmail" class="form-control" dir="ltr" />
+            <span asp-validation-for="SupportEmail" class="text-danger small"></span>
+        </div>
+
+        <div><button class="btn btn-primary" type="submit">حفظ التغييرات</button></div>
+    </form>
+</section>

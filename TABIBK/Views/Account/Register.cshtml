@@ -3,6 +3,14 @@
     ViewData["Title"] = "إنشاء حساب مريض";
     ViewData["AccountPage"] = "register";
 }
+
+@section Styles
+{
+    <link rel="stylesheet" href="~/css/register.css" />
+}
+
+
+
 <div class="account-page account-page--register">
     <section class="account-panel" aria-labelledby="account-title">
         <div class="account-panel__inner">
@@ -11,7 +19,13 @@
                 <p>أهلاً بك في طبيبك، سجّل بياناتك للبدء</p>
                 <partial name="_Icon" model='"swoosh"' />
             </header>
-
+            @if (TempData["Error"] != null)
+            {
+                <div class="error-message ">
+                    <span class="register-alert__icon">⚠️</span>
+                    <span>@TempData["Error"]</span>
+                </div>
+            }
             <form class="account-form" asp-controller="Account" asp-action="Register" method="post">
                 <div asp-validation-summary="ModelOnly" class="account-field__error"></div>
 
