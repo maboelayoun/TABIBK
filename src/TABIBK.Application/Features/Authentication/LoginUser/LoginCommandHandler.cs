@@ -48,7 +48,8 @@ public class LoginCommandHandler
         return new LoginResponse
         {
             AccessToken = token,
-            ExpiresAt = DateTime.Now.AddDays(7)
+            ExpiresAt = DateTime.Now.AddDays(7),
+            FullName = user.FullName
         };
     }
 }

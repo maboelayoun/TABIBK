@@ -64,7 +64,7 @@ public class RegisterUserCommandHandler
         {
             UserId = user.Id,
             Code = otpCode,
-            ExpiresAt = DateTime.UtcNow.AddMinutes(5),
+            ExpiresAt = DateTime.Now.AddMinutes(5),
             IsUsed = false
         };
         DateTime x = DateTime.Now;

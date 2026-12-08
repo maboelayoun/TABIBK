@@ -1,8 +1,9 @@
 ﻿using MediatR;
+using TABIBK.Application.Features.Authentication.LoginUser;
 
 namespace TABIBK.Application.Features.Authentication.VerifyOtp;
 
 public record VerifyOtpCommand(
-    string Email,
+    string PhoneNumber,
     string Code
-) : IRequest<bool>;
+) : IRequest<LoginResponse>;

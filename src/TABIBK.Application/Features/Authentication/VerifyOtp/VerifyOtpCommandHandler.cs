@@ -2,30 +2,34 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using TABIBK.Application.Features.Authentication.LoginUser;
 using TABIBK.Application.Interfaces;
 
 namespace TABIBK.Application.Features.Authentication.VerifyOtp;
 
 public class VerifyOtpCommandHandler
-    : IRequestHandler<VerifyOtpCommand, bool>
+    : IRequestHandler<VerifyOtpCommand, LoginResponse>
 {
     private readonly IUserRepository _userRepository;
     private readonly IUserOtpRepository _userOtpRepository;
+    private readonly IJwtTokenService _tokenService;
 
     public VerifyOtpCommandHandler(
         IUserRepository userRepository,
-        IUserOtpRepository userOtpRepository)
+        IUserOtpRepository userOtpRepository,
+        IJwtTokenService tokenService)
     {
         _userRepository = userRepository;
         _userOtpRepository = userOtpRepository;
+        _tokenService = tokenService;
     }
 
-    public async Task<bool> Handle(
+    public async Task<LoginResponse> Handle(
         VerifyOtpCommand request,
         CancellationToken cancellationToken)
     {
         // Logic Here
-        var user = await _userRepository.GetByEmailAsync(request.Email);
+        var user = await _userRepository.GetByPhoneNumberAsync(request.PhoneNumber);
         if (user is null)
         {
             throw new Exception("User Not Found");
@@ -38,7 +42,7 @@ public class VerifyOtpCommandHandler
         if (otp.IsUsed) {
             throw new Exception("OTP Is Used");
         }
-        if (otp.ExpiresAt < DateTime.UtcNow)
+        if (otp.ExpiresAt < DateTime.Now)
         {
             throw new Exception("OTP Expired");
         }
@@ -50,7 +54,16 @@ public class VerifyOtpCommandHandler
         user.IsVerified = true;
         otp.IsUsed = true;
         await _userOtpRepository.SaveChangesAsync();
+        var token = _tokenService.GenerateToken(user);
 
-        return true;
+        return new LoginResponse
+        {
+            AccessToken = token,
+            FullName = user.FullName,
+            ExpiresAt = DateTime.Now.AddHours(2)
+        };
+
     }
+
+  
 }

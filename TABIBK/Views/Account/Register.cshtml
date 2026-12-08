@@ -1,8 +1,7 @@
+@model RegisterViewModel
 @{
     ViewData["Title"] = "إنشاء حساب مريض";
     ViewData["AccountPage"] = "register";
-    var password = new AccountPasswordField("account-password", "كلمة المرور", "new-password", "استخدم كلمة مرور من ٨ أحرف على الأقل وغير مستخدمة في حساب آخر");
-    var confirmation = new AccountPasswordField("account-confirmation", "تأكيد كلمة المرور", "new-password");
 }
 <div class="account-page account-page--register">
     <section class="account-panel" aria-labelledby="account-title">
@@ -13,34 +12,84 @@
                 <partial name="_Icon" model='"swoosh"' />
             </header>
 
-            <form class="account-form" method="post" novalidate data-account-form="register">
+            <form class="account-form" asp-controller="Account" asp-action="Register" method="post">
+                <div asp-validation-summary="ModelOnly" class="account-field__error"></div>
+
+                <!-- الاسم -->
                 <div class="account-field">
                     <label for="account-name">الاسم بالكامل</label>
                     <div class="account-field__control">
                         <div class="account-input">
-                            <input id="account-name" type="text" autocomplete="name" placeholder="أدخل اسمك بالكامل"
-                                   aria-describedby="account-name-error" data-account-field="name" required />
+                            <input id="account-name" name="FullName" value="@Model.FullName" type="text" autocomplete="name"
+                                   placeholder="أدخل اسمك بالكامل" aria-describedby="account-name-error"
+                                   data-account-field="name" required />
                         </div>
                         <p id="account-name-error" class="account-field__error" hidden></p>
+                        <span asp-validation-for="FullName" class="account-field__error"></span>
                     </div>
                 </div>
-                <partial name="_AccountPhone" model='"10XXXXXXXX"' />
+
+                <!-- رقم الهاتف -->
+                <div class="account-field">
+                    <label for="account-phone">رقم الهاتف</label>
+                    <div class="account-field__control">
+                        <div class="account-input">
+                            <input id="account-phone" name="PhoneNumber" value="@Model.PhoneNumber" type="tel" autocomplete="tel"
+                                   placeholder="10XXXXXXXX" dir="ltr" aria-describedby="account-phone-error"
+                                   data-account-field="phone" required />
+                        </div>
+                        <p id="account-phone-error" class="account-field__error" hidden></p>
+                        <span asp-validation-for="PhoneNumber" class="account-field__error"></span>
+                    </div>
+                </div>
+
+                <!-- البريد الإلكتروني -->
                 <div class="account-field">
                     <label for="account-email">البريد الإلكتروني <span>(اختياري)</span></label>
                     <div class="account-field__control">
                         <div class="account-input">
-                            <input id="account-email" type="email" autocomplete="email" placeholder="name@example.com" dir="ltr"
+                            <input id="account-email" name="Email" value="@Model.Email" type="email" autocomplete="email"
+                                   placeholder="name@example.com" dir="ltr"
                                    aria-describedby="account-email-error" data-account-field="email" />
                         </div>
                         <p id="account-email-error" class="account-field__error" hidden></p>
+                        <span asp-validation-for="Email" class="account-field__error"></span>
                     </div>
                 </div>
-                <partial name="_AccountPassword" model="password" />
-                <partial name="_AccountPassword" model="confirmation" />
 
+                <!-- كلمة المرور -->
+                <div class="account-field">
+                    <label for="account-password">كلمة المرور</label>
+                    <div class="account-field__control">
+                        <div class="account-input">
+                            <input id="account-password" name="Password" type="password" autocomplete="new-password"
+                                   placeholder="أدخل كلمة المرور" aria-describedby="account-password-error"
+                                   data-account-field="password" required />
+                        </div>
+                        <p class="account-field__hint">استخدم كلمة مرور من ٨ أحرف على الأقل وغير مستخدمة في حساب آخر</p>
+                        <p id="account-password-error" class="account-field__error" hidden></p>
+                        <span asp-validation-for="Password" class="account-field__error"></span>
+                    </div>
+                </div>
+
+                <!-- تأكيد كلمة المرور -->
+                <div class="account-field">
+                    <label for="account-confirmation">تأكيد كلمة المرور</label>
+                    <div class="account-field__control">
+                        <div class="account-input">
+                            <input id="account-confirmation" name="ConfirmPassword" type="password" autocomplete="new-password"
+                                   placeholder="أعد إدخال كلمة المرور" aria-describedby="account-confirmation-error"
+                                   data-account-field="confirmation" required />
+                        </div>
+                        <p id="account-confirmation-error" class="account-field__error" hidden></p>
+                        <span asp-validation-for="ConfirmPassword" class="account-field__error"></span>
+                    </div>
+                </div>
+
+                <!-- الموافقة -->
                 <div class="account-consent">
                     <div class="account-check">
-                        <input id="account-consent" type="checkbox" required data-account-field="consent"
+                        <input id="account-consent" name="Consent" value="true" type="checkbox" required data-account-field="consent"
                                aria-labelledby="consent-label consent-terms consent-privacy" aria-describedby="account-consent-error" />
                         <span class="account-consent__copy">
                             <label for="account-consent" id="consent-label">أوافق على</label>
@@ -49,8 +98,10 @@
                         </span>
                     </div>
                     <p id="account-consent-error" class="account-field__error" hidden></p>
+                    <span asp-validation-for="Consent" class="account-field__error"></span>
                 </div>
-                <button class="button button--primary account-submit" type="submit" disabled>إنشاء الحساب</button>
+
+                <button class="button button--primary account-submit" type="submit">إنشاء الحساب</button>
                 <p class="account-verification">يتطلب تأكيد رقم هاتفك رمز تحقق.</p>
                 <p class="account-feedback" role="status" data-account-feedback hidden></p>
                 <noscript><p class="account-field__hint">فعّل JavaScript لتجربة التحقق من المدخلات.</p></noscript>

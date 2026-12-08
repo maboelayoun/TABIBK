@@ -1,0 +1,100 @@
+﻿@model TABIBK.Models.ViewModels.VerifyOtpViewModel
+
+@{
+    ViewData["Title"] = "تأكيد رمز التحقق";
+    ViewData["AccountPage"] = "login";
+
+    // var password = new AccountPasswordField(
+    //     "account-password",
+    //     "كلمة المرور",
+    //     "current-password");
+
+    // var resetNotice = new AccountNotice(
+    //     "password-reset",
+    //     "استعادة كلمة المرور",
+    //     "ستتمكن من استعادة كلمة المرور بعد تفعيل خدمة الحسابات والتحقق من رقم الهاتف.");
+
+    // var codeNotice = new AccountNotice(
+    //     "code-login",
+    //     "الدخول برمز التحقق",
+    //     "إرسال رموز التحقق إلى الهاتف غير متاح في النسخة التجريبية.");
+}
+
+<div class="account-page account-page--login">
+
+    <section class="account-panel" aria-labelledby="account-title">
+
+        <div class="account-panel__inner">
+
+            <header class="account-heading">
+
+                <h1 id="account-title">تأكيد رمز التحقق</h1>
+
+                <p>أهلاً بعودتك إلى طبيبك</p>
+
+                <partial name="_Icon" model='"swoosh"' />
+
+            </header>
+
+            <form asp-controller="Account"
+                  asp-action="VerifyOtp"
+                  method="post"
+                  class="account-form">
+
+               
+
+                <div class="account-field">
+
+                    <label asp-for="Code">أدخل رمز التحقق</label>
+                    <input type="hidden" asp-for="PhoneNumber" />
+
+                    <input asp-for="Code"
+                           type="number"
+                           class="account-input" />
+
+                    <span asp-validation-for="Code"
+                          class="text-danger"></span>
+
+                </div>
+
+                <button type="submit"
+                        class="button button--primary account-submit">
+
+                    تأكيد رمز التحقق
+
+                </button>
+
+            </form>
+
+       
+
+            <p class="account-switch">
+
+                ليس لديك حساب؟
+
+                <a asp-action="Register" asp-asp-controller="account">
+                    إنشاء حساب مريض
+                </a>
+
+            </p>
+
+            <partial name="_JoinAsDoctor" />
+
+            <partial name="_AccountLegal" />
+
+        </div>
+
+    </section>
+
+    <partial name="_AccountAside" model="false" />
+
+</div>
+
+@* <partial name="_AccountNotice" model="resetNotice" />
+
+<partial name="_AccountNotice" model="codeNotice" /> *@
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

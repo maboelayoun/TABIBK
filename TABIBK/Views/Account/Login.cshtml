@@ -1,4 +1,4 @@
-@model LoginViewModel
+@model TABIBK.Models.ViewModels.LoginViewModel
 
 @{
     ViewData["Title"] = "تسجيل الدخول";
@@ -43,11 +43,11 @@
 
                 <div class="account-field">
 
-                    <label asp-for="PhoneNumber"></label>
+                    <label asp-for="PhoneNumber"> رقم الهاتف</label>
 
                     <input asp-for="PhoneNumber"
                            class="account-input"
-                           placeholder="01XXXXXXXXX" />
+                         />
 
                     <span asp-validation-for="PhoneNumber"
                           class="text-danger"></span>
@@ -56,7 +56,7 @@
 
                 <div class="account-field">
 
-                    <label asp-for="Password"></label>
+                    <label asp-for="Password">كلمة المرور</label>
 
                     <input asp-for="Password"
                            type="password"
@@ -96,23 +96,11 @@
 
             </form>
 
-            <div class="account-divider">
-                <span>أو</span>
-            </div>
-
-            <button class="button button--outline account-alternative"
-                    type="button"
-                    data-dialog-open="@codeNotice.Id">
-
-                الدخول برمز التحقق
-
-            </button>
-
-            <p class="account-switch">
+                      <p class="account-switch">
 
                 ليس لديك حساب؟
 
-                <a asp-action="Register">
+                <a asp-action="Register" asp-asp-controller="account" class="account-link">
                     إنشاء حساب مريض
                 </a>
 

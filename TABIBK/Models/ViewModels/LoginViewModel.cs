@@ -1,4 +1,4 @@
-﻿namespace TABIBK.Models
+﻿namespace TABIBK.Models.ViewModels
 {
     public class LoginViewModel
     {

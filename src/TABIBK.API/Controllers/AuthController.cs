@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using TABIBK.Application.Features.Authentication.LoginUser;
 using TABIBK.Application.Features.Authentication.RegisterUser;
 using TABIBK.Application.Features.Authentication.VerifyOtp;
+using TABIBK.Domain.Entities;
 
 namespace TABIBK.API.Controllers;
 
@@ -27,7 +28,9 @@ public class AuthController : ControllerBase
         return Ok(new
         {
             Message = "Verification code sent successfully.",
-            UserId = userId
+            UserId = userId,
+            Email=command.Email
+            
         });
     }
 
@@ -36,12 +39,7 @@ public class AuthController : ControllerBase
         VerifyOtpCommand command)
     {
         var result = await _mediator.Send(command);
-
-        return Ok(new
-        {
-            Success = result,
-            Message = "Account verified successfully."
-        });
+        return Ok(result);
     }
 
 
@@ -53,12 +51,6 @@ public class AuthController : ControllerBase
             await _mediator.Send(command);
 
         return Ok(result);
-    }
-
-    [HttpGet("test")]
-    public IActionResult Test()
-    {
-        return Ok("Working");
     }
 
 
