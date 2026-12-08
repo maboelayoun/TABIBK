@@ -96,12 +96,13 @@ public class AccountController : Controller
         await SignInUserAsync(result, model.PhoneNumber);
         return RedirectToAction("Index", "Home");
     }
-    [HttpPost]
+ 
     [HttpGet]
     public IActionResult Login()
     {
         return View();
     }
+    [HttpPost]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
         if (!ModelState.IsValid)
