@@ -1,0 +1,38 @@
+@model List<TABIBK.Models.Admin.PatientRow>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "المرضى";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1 class="admin-title">المرضى</h1>
+        <p class="admin-subtitle">المرضى المسجلون على المنصة</p>
+    </div>
+</div>
+
+<section class="admin-card">
+    <div class="admin-toolbar">
+        <input type="search" class="form-control admin-search" placeholder="ابحث بالاسم أو رقم الهاتف"
+               data-filter-table="#patients-table" aria-label="بحث" />
+    </div>
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0" id="patients-table">
+            <thead>
+                <tr><th>المريض</th><th>الهاتف</th><th>البريد الإلكتروني</th><th>تاريخ التسجيل</th><th>الحجوزات</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td><strong>@p.Name</strong></td>
+                        <td dir="ltr" class="text-end">@p.Phone</td>
+                        <td dir="ltr" class="text-end">@(p.Email ?? "—")</td>
+                        <td>@p.JoinedAt</td>
+                        <td>@p.BookingsCount</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

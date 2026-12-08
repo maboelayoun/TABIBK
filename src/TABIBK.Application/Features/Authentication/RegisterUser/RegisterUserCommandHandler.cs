@@ -2,6 +2,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using TABIBK.Application.Common.Exceptions;
 using TABIBK.Application.Interfaces;
 using TABIBK.Domain.Entities;
 using TABIBK.Domain.Enums;
@@ -32,12 +33,18 @@ public class RegisterUserCommandHandler
         var existingUser =
             await _userRepository.GetByPhoneNumberAsync(
                 request.PhoneNumber);
+        var existingUserByEmail =
+           await _userRepository.GetByEmailAsync(
+               request.Email);
 
         if (existingUser is not null)
         {
-            throw new Exception("Phone number already exists.");
+            throw new BusinessException("رقم الهاتف مسجل بالفعل");
         }
-
+        if (existingUserByEmail is not null)
+        {
+            throw new BusinessException(" البريد الالكتروني مسجل بالفعل");
+        }
         // TODO: Replace with BCrypt later
         var passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
 

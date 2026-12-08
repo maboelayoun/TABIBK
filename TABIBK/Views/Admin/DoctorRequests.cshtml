@@ -1,0 +1,60 @@
+@model List<TABIBK.Models.Admin.DoctorRequestRow>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "طلبات الأطباء";
+    string[] tones = { "tone-blue", "tone-violet", "tone-green", "tone-rose" };
+    var selectedId = ViewBag.SelectedId as int?;
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1 class="admin-title">طلبات الأطباء</h1>
+        <p class="admin-subtitle">راجع طلبات الانضمام واقبل أو ارفض كل طلب</p>
+    </div>
+</div>
+
+@if (TempData["Msg"] is string msg)
+{
+    <div class="alert alert-success" role="status">@msg</div>
+}
+
+<section class="admin-card">
+    <div class="admin-toolbar">
+        <input type="search" class="form-control admin-search" placeholder="ابحث باسم الطبيب أو التخصص"
+               data-filter-table="#requests-table" aria-label="بحث" />
+    </div>
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0" id="requests-table">
+            <thead>
+                <tr><th>الطبيب</th><th>التخصص</th><th>تاريخ الطلب</th><th>الحالة</th><th>الإجراء</th></tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < Model.Count; i++)
+                {
+                    var r = Model[i];
+                    <tr class="@(selectedId == r.Id ? "table-active" : "")">
+                        <td>
+                            <span class="d-inline-flex align-items-center gap-2">
+                                <span class="avatar @tones[i % tones.Length]">@(r.DoctorName.Replace("د. ", "")[..1])</span>
+                                <strong>@r.DoctorName</strong>
+                            </span>
+                        </td>
+                        <td>@r.Specialty</td>
+                        <td>@r.RequestDate</td>
+                        <td><span class="status status--review">@r.Status</span></td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <form asp-action="ApproveRequest" asp-route-id="@r.Id" method="post">
+                                    <button class="btn btn-success btn-sm" type="submit">قبول</button>
+                                </form>
+                                <form asp-action="RejectRequest" asp-route-id="@r.Id" method="post">
+                                    <button class="btn btn-outline-danger btn-sm" type="submit">رفض</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
