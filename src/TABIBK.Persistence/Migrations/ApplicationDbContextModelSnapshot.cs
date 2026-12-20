@@ -275,6 +275,8 @@ namespace TABIBK.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("SpecializationId");
+
                     b.ToTable("DoctorRequests");
                 });
 
@@ -587,6 +589,17 @@ namespace TABIBK.Persistence.Migrations
                     b.Navigation("Specialization");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TABIBK.Domain.Entities.DoctorRequest", b =>
+                {
+                    b.HasOne("TABIBK.Domain.Entities.Specialization", "Specialization")
+                        .WithMany()
+                        .HasForeignKey("SpecializationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Specialization");
                 });
 
             modelBuilder.Entity("TABIBK.Domain.Entities.DoctorSchedule", b =>

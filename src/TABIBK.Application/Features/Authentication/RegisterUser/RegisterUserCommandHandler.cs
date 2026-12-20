@@ -15,15 +15,18 @@ public class RegisterUserCommandHandler
     private readonly IUserRepository _userRepository;
     private readonly IUserOtpRepository _userOtpRepository;
     private readonly IEmailService _emailService;
+    private readonly IEmailTemplateService _emailTemplateService;
 
     public RegisterUserCommandHandler(
         IUserRepository userRepository,
         IUserOtpRepository userOtpRepository,
-        IEmailService emailService)
+        IEmailService emailService,
+        IEmailTemplateService emailTemplateService)
     {
         _userRepository = userRepository;
         _userOtpRepository = userOtpRepository;
         _emailService = emailService;
+        _emailTemplateService = emailTemplateService;
     }
 
     public async Task<int> Handle(
@@ -41,10 +44,10 @@ public class RegisterUserCommandHandler
         {
             throw new BusinessException("رقم الهاتف مسجل بالفعل");
         }
-        if (existingUserByEmail is not null)
-        {
-            throw new BusinessException(" البريد الالكتروني مسجل بالفعل");
-        }
+        //if (existingUserByEmail is not null)
+        //{
+        //    throw new BusinessException(" البريد الالكتروني مسجل بالفعل");
+        //}
         // TODO: Replace with BCrypt later
         var passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
 
@@ -93,81 +96,16 @@ public class RegisterUserCommandHandler
         //    <p>This code expires in 5 minutes.</p>
         //    """);
         #region Send Email
+        var body = _emailTemplateService.GenerateOtpEmail(
+           user.FullName,
+           otpCode,
+           "User Registration Verification",
+           10);
         await _emailService.SendAsync(
-    user.Email!,
-    "Verify Your Email Address - TABIBK",
-    $@"
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset='UTF-8'>
-</head>
-<body style='margin:0;padding:0;background-color:#f4f7fb;font-family:Arial,sans-serif;'>
-
-<div style='max-width:600px;margin:30px auto;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.08);'>
-
-    <div style='background:#0077B6;padding:30px;text-align:center;'>
-        <h1 style='color:#ffffff;margin:0;'>TABIBK</h1>
-        <p style='color:#eaf6ff;margin-top:10px;'>
-            Healthcare Appointment Platform
-        </p>
-    </div>
-
-    <div style='padding:40px;'>
-
-        <h2 style='color:#333;'>Welcome to TABIBK 👨‍⚕️</h2>
-
-        <p style='color:#555;line-height:1.8;'>
-            Thank you for registering with TABIBK.
-            To complete your registration, please verify your email address using the code below.
-        </p>
-
-        <div style='text-align:center;margin:35px 0;'>
-
-            <div style='display:inline-block;
-                        background:#f8fafc;
-                        border:2px dashed #0077B6;
-                        padding:20px 40px;
-                        border-radius:12px;'>
-
-                <span style='font-size:34px;
-                             font-weight:bold;
-                             letter-spacing:8px;
-                             color:#0077B6;'>
-                    {otpCode}
-                </span>
-
-            </div>
-
-        </div>
-
-        <p style='color:#555;line-height:1.8;'>
-            This verification code will expire in
-            <strong>5 minutes</strong>.
-        </p>
-
-        <p style='color:#555;line-height:1.8;'>
-            If you did not request this verification, you can safely ignore this email.
-        </p>
-
-    </div>
-
-    <div style='background:#f8f9fa;
-                text-align:center;
-                padding:20px;
-                color:#888;
-                font-size:12px;'>
-
-        © TABIBK Healthcare Platform<br/>
-        Connecting Patients with Trusted Healthcare Professionals
-
-    </div>
-
-</div>
-
-</body>
-</html>"
-);
+                user.Email!,
+                "Verify Your Email Address - TABIBK",
+                body
+            );
         #endregion
         return user.Id;
     }

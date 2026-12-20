@@ -30,7 +30,9 @@
                 </a>
                 <a class="admin-nav__link @Active("DoctorRequests")" asp-controller="Admin" asp-action="DoctorRequests">
                     <i class="bi bi-clipboard2-pulse"></i><span>طلبات الأطباء</span>
-                    <span class="badge rounded-pill admin-badge">12</span>
+                    <span class="badge rounded-pill admin-badge">
+                        @(ViewBag.DoctorRequestsCount??0)
+                    </span>
                 </a>
                 <a class="admin-nav__link @Active("Doctors")" asp-controller="Admin" asp-action="Doctors">
                     <i class="bi bi-heart-pulse"></i><span>الأطباء</span>
@@ -51,10 +53,11 @@
                     <i class="bi bi-gear"></i><span>الإعدادات</span>
                 </a>
             </nav>
-
-            <a class="admin-logout" asp-controller="Account" asp-action="Logout">
-                <i class="bi bi-box-arrow-right"></i><span>تسجيل الخروج</span>
-            </a>
+            <form asp-controller="Account" asp-action="Logout" method="post" class="admin-logout-form">
+                <button type="submit" class="admin-logout">
+                    <i class="bi bi-box-arrow-right"></i><span>تسجيل الخروج</span>
+                </button>
+            </form>
         </aside>
 
         <!-- المحتوى -->
@@ -119,5 +122,7 @@
         });
     </script>
     @await RenderSectionAsync("Scripts", required: false)
+    <partial name="_Toasts" />
+    <partial name="_ConfirmDialog" />
 </body>
 </html>

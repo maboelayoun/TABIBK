@@ -11,6 +11,8 @@ namespace TABIBK.Application.Interfaces
     {
         Task AddAsync(Doctor doctor);
         Task<Doctor?> GetByIdAsync(int id);
+        Task<List<Doctor>> GetAllWithDetailsAsync();
+        Task<Doctor?> GetByIdWithUserAsync(int id);
         Task SaveChangesAsync();
     }
 }

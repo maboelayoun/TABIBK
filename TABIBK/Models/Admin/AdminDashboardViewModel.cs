@@ -1,3 +1,5 @@
+using TABIBK.Models.DoctorRequests;
+
 namespace TABIBK.Models.Admin;
 
 public class AdminDashboardViewModel
@@ -10,7 +12,7 @@ public class AdminDashboardViewModel
     public int RegisteredPatients { get; set; }
     public int TotalBookings { get; set; }
 
-    public List<DoctorRequestRow> DoctorRequests { get; set; } = new();
+    public List<DoctorRequestItem> DoctorRequests { get; set; } = new();
     public List<BookingRow> LatestBookings { get; set; } = new();
 }
 

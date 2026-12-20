@@ -1,0 +1,125 @@
+@{
+    var action = ViewContext.RouteData.Values["action"] as string ?? "Index";
+    string Active(string name) => string.Equals(action, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    var adminName = User.Identity?.Name ?? "دكتور";
+    var unread = ViewData["UnreadCount"] as int? ?? 0;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - طبيبك | لوحة الدكتور</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    <div class="admin-shell">
+
+        <!-- الشريط الجانبي -->
+        <aside class="admin-sidebar" id="admin-sidebar">
+            <div class="admin-sidebar__brand">
+                <a asp-controller="Doctor" asp-action="Index" class="admin-logo">طبيبك</a>
+                <span class="admin-sidebar__sub">لوحة الدكتور</span>
+            </div>
+
+            <nav class="admin-nav" aria-label="قائمة الدكتور">
+                <a class="admin-nav__link @Active("Index")" asp-controller="Doctor" asp-action="Index">
+                    <i class="bi bi-house-door"></i><span>لوحة التحكم</span>
+                </a>
+                <a class="admin-nav__link @Active("Bookings")" asp-controller="Doctor" asp-action="Bookings">
+                    <i class="bi bi-calendar-week"></i><span>الحجوزات</span>
+                </a>
+                <a class="admin-nav__link @Active("Clinics")" asp-controller="Doctor" asp-action="Clinics">
+                    <i class="bi bi-hospital"></i><span>عياداتي</span>
+                </a>
+                <a class="admin-nav__link @Active("Notifications")" asp-controller="Doctor" asp-action="Notifications">
+                    <i class="bi bi-bell"></i><span>الإشعارات</span>
+                    @if (unread > 0) { <span class="badge rounded-pill admin-badge">@unread</span> }
+                </a>
+                <a class="admin-nav__link @Active("Reports")" asp-controller="Doctor" asp-action="Reports">
+                    <i class="bi bi-bar-chart-line"></i><span>التقارير</span>
+                </a>
+
+                <hr class="admin-nav__divider" />
+
+                <a class="admin-nav__link @Active("Profile")" asp-controller="Doctor" asp-action="Profile">
+                    <i class="bi bi-person-gear"></i><span>الملف الشخصي</span>
+                </a>
+            </nav>
+
+            <form asp-controller="Account" asp-action="Logout" method="post" class="admin-logout-form">
+                <button type="submit" class="admin-logout">
+                    <i class="bi bi-box-arrow-right"></i><span>تسجيل الخروج</span>
+                </button>
+            </form>
+        </aside>
+
+        <!-- المحتوى -->
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <button class="btn admin-menu-btn" type="button" id="admin-menu-btn" aria-label="فتح القائمة">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <nav aria-label="مسار الصفحة">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a asp-controller="Doctor" asp-action="Index">الرئيسية</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+                    </ol>
+                </nav>
+
+                <div class="admin-topbar__user">
+                    <a class="btn admin-bell" asp-controller="Doctor" asp-action="Notifications" aria-label="الإشعارات">
+                        <i class="bi bi-bell"></i>@if (unread > 0) {<span class="admin-bell__dot"></span>}
+                    </a>
+                    <span class="admin-topbar__sep"></span>
+                    <div class="admin-user">
+                        <span class="admin-user__avatar">@(adminName.Length > 0 ? adminName[..1] : "م")</span>
+                        <span class="admin-user__text">
+                            <strong>@adminName</strong>
+                            <small>طبيب</small>
+                        </span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                @RenderBody()
+            </main>
+
+            <footer class="admin-footer">© 2026 طبيبك — جميع الحقوق محفوظة</footer>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // فتح/إغلاق الشريط الجانبي على الموبايل
+        (function () {
+            var btn = document.getElementById('admin-menu-btn');
+            var side = document.getElementById('admin-sidebar');
+            if (btn && side) {
+                btn.addEventListener('click', function () { side.classList.toggle('is-open'); });
+            }
+        })();
+    </script>
+    <script>
+        // فلترة صفوف الجدول أثناء الكتابة في خانة البحث
+        document.querySelectorAll('[data-filter-table]').forEach(function (input) {
+            var table = document.querySelector(input.dataset.filterTable);
+            if (!table) return;
+            input.addEventListener('input', function () {
+                var q = input.value.trim().toLowerCase();
+                table.querySelectorAll('tbody tr').forEach(function (tr) {
+                    tr.hidden = q !== '' && !tr.textContent.toLowerCase().includes(q);
+                });
+            });
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <partial name="_Toasts" />
+    <partial name="_ConfirmDialog" />
+</body>
+</html>

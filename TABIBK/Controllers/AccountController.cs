@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using System.Text.Json;
+using TABIBK.Extensions;
 using TABIBK.Models;
 using TABIBK.Models.Responses;
 using TABIBK.Models.ViewModels;
@@ -137,11 +139,38 @@ public class AccountController : Controller
         }
 
         // تخزين الـ token
+        ViewBag.UserName = result.FullName;
         await SignInUserAsync(result, model.PhoneNumber);
-        return RedirectToAction("Index", "Home");
-       // return RedirectToAction("Index", "Admin");
 
-  
+
+
+        //return RedirectToAction("Index", "Home");
+        // return RedirectToAction("Index", "Admin");
+        this.ToastAdded("تم تسجيل الدخول   بنجاح");
+        switch (result.Role)
+        {
+            case 1: // Admin
+                return RedirectToAction(
+                    "Index",
+                    "Admin");
+            //return RedirectToAction(
+            // "Index",
+            // "Doctor");
+
+
+            case 2: // Doctor
+                return RedirectToAction(
+                    "Index",
+                    "Doctor");
+
+            case 3: // Patient
+            default:
+                return RedirectToAction(
+                    "Index",
+                    "Home");
+        }
+
+
     }
 
     private async Task SignInUserAsync(LoginResponse result, string phoneNumber)
@@ -149,7 +178,8 @@ public class AccountController : Controller
         var claims = new List<Claim>
     {
         new(ClaimTypes.Name, result.FullName),
-        new(ClaimTypes.MobilePhone, phoneNumber)
+        new(ClaimTypes.MobilePhone, phoneNumber),
+        new(ClaimTypes.Role, result.Role.ToString())
     };
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -169,5 +199,16 @@ public class AccountController : Controller
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity),
             props);
+    }
+
+    [HttpPost]
+   //[Authorize]
+   // [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Logout()
+    {
+        await HttpContext.SignOutAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme);
+
+        return RedirectToAction("Index", "Home");
     }
 }

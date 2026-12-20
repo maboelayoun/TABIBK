@@ -1,0 +1,81 @@
+/* ========== Toasts - طبيبك ========== */
+.toast-stack {
+    position: fixed;
+    top: 1rem;
+    inset-inline-end: 1rem;          /* RTL: أعلى يسار الشاشة */
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    width: min(380px, calc(100vw - 2rem));
+    pointer-events: none;
+    font-family: inherit;
+}
+
+.tb-toast {
+    --tone: #0d8a7a;
+    --tone-soft: #dff5ef;
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: .85rem;
+    padding: .9rem 1rem;
+    background: #fff;
+    color: #0f2b3d;
+    border-radius: 14px;
+    border-inline-start: 5px solid var(--tone);
+    box-shadow: 0 10px 30px rgba(15, 43, 61, .16), 0 2px 6px rgba(15, 43, 61, .08);
+    overflow: hidden;
+    pointer-events: auto;
+    animation: tb-toast-in .35s cubic-bezier(.2, .8, .2, 1) both;
+}
+.tb-toast.is-leaving { animation: tb-toast-out .25s ease-in both; }
+
+.tb-toast--added   { --tone: #0d8a7a; --tone-soft: #dff5ef; }
+.tb-toast--success { --tone: #0d8a7a; --tone-soft: #dff5ef; }
+.tb-toast--updated { --tone: #1b7bc4; --tone-soft: #dbeefb; }
+.tb-toast--deleted { --tone: #d9453a; --tone-soft: #fde4e2; }
+.tb-toast--error   { --tone: #b3261e; --tone-soft: #fbe3e1; }
+.tb-toast--warning { --tone: #e8821a; --tone-soft: #fdeedd; }
+
+.tb-toast__icon {
+    flex-shrink: 0;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--tone-soft);
+    color: var(--tone);
+}
+.tb-toast__icon svg { width: 22px; height: 22px; }
+
+.tb-toast__body { flex: 1; min-width: 0; line-height: 1.5; }
+.tb-toast__title { font-weight: 700; font-size: 1rem; }
+.tb-toast__msg { color: #5f7385; font-size: .93rem; overflow-wrap: anywhere; }
+
+.tb-toast__close {
+    border: 0; background: transparent; cursor: pointer;
+    color: #7a8b99; font-size: 1.35rem; line-height: 1;
+    padding: .1rem .35rem; border-radius: 8px;
+}
+.tb-toast__close:hover { background: #eef2f6; color: #0f2b3d; }
+
+/* شريط الوقت: مدة بقاء الرسالة (يتوقف عند وضع الماوس) */
+.tb-toast__bar {
+    position: absolute; inset-inline: 0; bottom: 0;
+    height: 3px; background: var(--tone);
+    transform-origin: right;
+    animation: tb-toast-bar var(--tb-duration, 5s) linear forwards;
+}
+[dir="ltr"] .tb-toast__bar { transform-origin: left; }
+.tb-toast:hover .tb-toast__bar { animation-play-state: paused; }
+
+@keyframes tb-toast-in  { from { opacity: 0; transform: translateX(-24px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes tb-toast-out { to   { opacity: 0; transform: translateX(-24px) scale(.97); } }
+@keyframes tb-toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+@media (max-width: 575.98px) {
+    .toast-stack { inset-inline: 1rem; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tb-toast, .tb-toast.is-leaving { animation-duration: .01ms; }
+}

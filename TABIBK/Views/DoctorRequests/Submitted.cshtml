@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "تم استلام طلبك";
+    ViewData["AccountPage"] = "register";
+}
+
+<div class="account-page account-page--register">
+    <section class="account-panel" aria-labelledby="account-title">
+        <div class="account-panel__inner text-center">
+
+            <header class="account-heading">
+                <h1 id="account-title">تم استلام طلبك</h1>
+                <p>شكراً لانضمامك إلى طبيبك. سيراجع فريق الإدارة طلبك ومرفقاتك.</p>
+                <partial name="_Icon" model='"swoosh"' />
+            </header>
+
+            <div class="d-grid gap-3 mt-4">
+                <p class="account-verification">
+                    سنرسل لك بريداً إلكترونياً بنتيجة المراجعة. وفي حالة القبول ستصلك بيانات الدخول إلى حسابك.
+                </p>
+                <a class="button button--primary account-submit" asp-controller="Home" asp-action="Index">العودة للرئيسية</a>
+            </div>
+        </div>
+    </section>
+    <partial name="_AccountAside" model="true" />
+</div>

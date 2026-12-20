@@ -18,4 +18,8 @@
 		<ProjectReference Include="..\TABIBK.Persistence\TABIBK.Persistence.csproj" />
 		<ProjectReference Include="..\TABIBK.Infrastructure\TABIBK.Infrastructure.csproj" />
 	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="wwwroot\uploads\Doctors\" />
+	  <Folder Include="wwwroot\uploads\LicenseFile\" />
+	</ItemGroup>
 </Project>

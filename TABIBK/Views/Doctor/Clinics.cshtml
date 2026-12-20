@@ -1,0 +1,90 @@
+@model TABIBK.Models.DoctorPanel.DoctorClinicsViewModel
+@{
+    Layout = "_DoctorLayout";
+    ViewData["Title"] = "عياداتي";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1 class="admin-title">عياداتي</h1>
+        <p class="admin-subtitle">أضف عياداتك ومواعيد عملها وسعر الكشف</p>
+    </div>
+</div>
+
+@if (TempData["Msg"] is string msg)
+{
+    <div class="alert alert-success" role="status">@msg</div>
+}
+
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <div class="d-grid gap-3">
+            @foreach (var c in Model.Clinics)
+            {
+                <section class="admin-card">
+                    <header class="admin-card__head mb-2">
+                        <span class="admin-card__icon tone-violet"><i class="bi bi-hospital"></i></span>
+                        <div class="flex-grow-1">
+                            <h2 class="admin-card__title">@c.Name</h2>
+                            <p class="admin-card__sub">@c.City — @c.Address</p>
+                        </div>
+                        <span class="status status--ok">@c.Fee.ToString("0.##") د.ك</span>
+                    </header>
+                    <div class="clinic-meta">
+                        <span><i class="bi bi-clock"></i> @c.Hours</span>
+                        <span dir="ltr"><i class="bi bi-telephone"></i> @c.Phone</span>
+                    </div>
+                </section>
+            }
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <section class="admin-card">
+            <header class="admin-card__head">
+                <span class="admin-card__icon tone-green"><i class="bi bi-plus-square"></i></span>
+                <h2 class="admin-card__title">إضافة عيادة</h2>
+            </header>
+            <form asp-action="AddClinic" method="post" class="d-grid gap-3">
+                <div>
+                    <label asp-for="Form.Name" class="form-label">اسم العيادة</label>
+                    <input asp-for="Form.Name" class="form-control" />
+                    <span asp-validation-for="Form.Name" class="text-danger small"></span>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label asp-for="Form.City" class="form-label">المدينة</label>
+                        <input asp-for="Form.City" class="form-control" />
+                        <span asp-validation-for="Form.City" class="text-danger small"></span>
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="Form.Phone" class="form-label">هاتف العيادة</label>
+                        <input asp-for="Form.Phone" class="form-control" dir="ltr" />
+                        <span asp-validation-for="Form.Phone" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div>
+                    <label asp-for="Form.Address" class="form-label">العنوان</label>
+                    <input asp-for="Form.Address" class="form-control" />
+                    <span asp-validation-for="Form.Address" class="text-danger small"></span>
+                </div>
+                <div class="row g-2">
+                    <div class="col-4">
+                        <label asp-for="Form.OpensAt" class="form-label">من</label>
+                        <input asp-for="Form.OpensAt" type="time" class="form-control" />
+                    </div>
+                    <div class="col-4">
+                        <label asp-for="Form.ClosesAt" class="form-label">إلى</label>
+                        <input asp-for="Form.ClosesAt" type="time" class="form-control" />
+                    </div>
+                    <div class="col-4">
+                        <label asp-for="Form.Fee" class="form-label">سعر الكشف</label>
+                        <input asp-for="Form.Fee" type="number" step="0.5" min="0" class="form-control" />
+                        <span asp-validation-for="Form.Fee" class="text-danger small"></span>
+                    </div>
+                </div>
+                <button class="btn btn-primary" type="submit">إضافة العيادة</button>
+            </form>
+        </section>
+    </div>
+</div>

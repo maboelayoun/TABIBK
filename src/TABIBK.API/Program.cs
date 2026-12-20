@@ -3,11 +3,14 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
+using System.IO;
 using System.Text;
 using TABIBK.API.Middleware;
 using TABIBK.Application;
 using TABIBK.Infrastructure;
 using TABIBK.Persistence;
+using TABIBK.Persistence.Context;
+using TABIBK.Persistence.Seed;
 
 var b=WebApplication.CreateBuilder(args);
 b.Services.AddApplication(); 
@@ -56,7 +59,18 @@ b.Services
 #endregion 
 
 var app =b.Build();
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
 
+    await DbSeeder.SeedAdminAsync(context);
+}
+var webRoot = Path.Combine(
+    app.Environment.ContentRootPath,
+    "wwwroot");
+
+Directory.CreateDirectory(webRoot);
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -65,5 +79,6 @@ if (app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<ExceptionMiddleware>();
+app.UseStaticFiles();
 app.MapControllers();
 app.Run();

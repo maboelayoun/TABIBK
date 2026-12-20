@@ -2,6 +2,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using TABIBK.Application.Common.Exceptions;
 using TABIBK.Application.Features.Authentication.LoginUser;
 using TABIBK.Application.Interfaces;
 
@@ -27,20 +28,22 @@ public class LoginCommandHandler
     {
         var user = await _userRepository
             .GetByPhoneNumberAsync(request.PhoneNumber);
+      
+
 
         if (user is null)
-            throw new Exception("Invalid PhoneNumber or password");
+            throw new BusinessException("مستخدم غير صالح");
 
         if (!user.IsVerified)
-            throw new Exception("Account is not verified");
+            throw new BusinessException("الحساب غير مفعل");
 
         if (!user.IsActive)
-            throw new Exception("Account is disabled");
+            throw new BusinessException("الحساب غير نشط");
 
         // مؤقتاً
         var isValidPassword = BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash);
         if (!isValidPassword)
-            throw new Exception("Invalid GetByPhoneNumberAsync or password");
+            throw new BusinessException("رقم الهاتف او الباسورد غير صحيح");
 
         var token =
             _jwtTokenService.GenerateToken(user);
@@ -49,7 +52,8 @@ public class LoginCommandHandler
         {
             AccessToken = token,
             ExpiresAt = DateTime.Now.AddDays(7),
-            FullName = user.FullName
+            FullName = user.FullName,
+            Role =(int) user.Role
         };
     }
 }

@@ -32,7 +32,8 @@
             <span class="stat-card__icon tone-orange"><i class="bi bi-clipboard2-check"></i></span>
             <div>
                 <div class="stat-card__label">طلبات قيد المراجعة</div>
-                <div class="stat-card__value">@Model.PendingDoctorRequests</div>
+                @* <div class="stat-card__value">@Model.PendingDoctorRequests</div> *@
+                <div class="stat-card__value">@(@ViewBag.DoctorRequestsCount??0)</div>
                 <div class="stat-card__note">بانتظار المراجعة</div>
             </div>
         </div>
@@ -95,14 +96,14 @@
                     <tr>
                         <td>
                             <span class="d-inline-flex align-items-center gap-2">
-                                <span class="avatar @avatarTones[i % avatarTones.Length]">@(r.DoctorName.Replace("د. ", "")[..1])</span>
-                                <strong>@r.DoctorName</strong>
+                                <span class="avatar @avatarTones[i % avatarTones.Length]">@(r.FullName.Replace("د. ", "")[..1])</span>
+                                <strong>@r.FullName</strong>
                             </span>
                         </td>
-                        <td>@r.Specialty</td>
-                        <td>@r.RequestDate</td>
+                        <td>@r.SpecializationName</td>
+                        <td>@r.CreatedAt</td>
                         <td><span class="status status--review">@r.Status</span></td>
-                        <td><a class="btn btn-outline-primary btn-sm" asp-action="DoctorRequests" asp-route-id="@r.Id">عرض الطلب</a></td>
+                        <td><a class="btn btn-outline-primary btn-sm" asp-action="DoctorRequestDetails" asp-route-id="@r.Id">عرض الطلب</a></td>
                     </tr>
                 }
             </tbody>

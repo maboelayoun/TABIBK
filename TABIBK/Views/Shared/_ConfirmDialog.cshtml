@@ -1,0 +1,17 @@
+@* ضعه مرة واحدة قبل </body> في كل Layout: <partial name="_ConfirmDialog" /> *@
+<link rel="stylesheet" href="~/css/confirm.css" asp-append-version="true" />
+
+<dialog id="tb-confirm" class="tb-confirm" data-tone="danger"
+        aria-labelledby="tb-confirm-title" aria-describedby="tb-confirm-msg">
+    <div class="tb-confirm__box">
+        <span class="tb-confirm__icon" id="tb-confirm-icon" aria-hidden="true"></span>
+        <h2 class="tb-confirm__title" id="tb-confirm-title">تأكيد الحذف</h2>
+        <p class="tb-confirm__msg" id="tb-confirm-msg">هل أنت متأكد؟</p>
+        <div class="tb-confirm__actions">
+            <button type="button" class="tb-btn tb-btn--danger" data-confirm-ok>نعم، احذف</button>
+            <button type="button" class="tb-btn tb-btn--ghost" data-confirm-cancel autofocus>إلغاء</button>
+        </div>
+    </div>
+</dialog>
+
+<script src="~/js/confirm.js" asp-append-version="true"></script>

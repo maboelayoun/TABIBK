@@ -1,0 +1,95 @@
+@model TABIBK.Models.DoctorPanel.DoctorDashboardViewModel
+@using TABIBK.Models.DoctorPanel
+@{
+    Layout = "_DoctorLayout";
+    ViewData["Title"] = "لوحة التحكم";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1 class="admin-title">لوحة التحكم</h1>
+        <p class="admin-subtitle">أهلاً @Model.DoctorName، إليك ملخص يومك</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Bookings"><i class="bi bi-plus-lg"></i> إضافة حجز</a>
+</div>
+
+<section class="row g-3 mb-4" aria-label="إحصائيات سريعة">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-card__icon tone-blue"><i class="bi bi-calendar-check"></i></span>
+            <div><div class="stat-card__label">حجوزات اليوم</div><div class="stat-card__value">@Model.TodayBookings</div></div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-card__icon tone-green"><i class="bi bi-person-check"></i></span>
+            <div><div class="stat-card__label">تم الكشف عليهم</div><div class="stat-card__value">@Model.ExaminedThisMonth</div><div class="stat-card__note">هذا الشهر</div></div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-card__icon tone-violet"><i class="bi bi-hospital"></i></span>
+            <div><div class="stat-card__label">عياداتي</div><div class="stat-card__value">@Model.ClinicsCount</div></div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-card__icon tone-orange"><i class="bi bi-bell"></i></span>
+            <div><div class="stat-card__label">إشعارات جديدة</div><div class="stat-card__value">@Model.UnreadNotifications</div></div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <section class="admin-card h-100">
+            <header class="admin-card__head">
+                <span class="admin-card__icon tone-green"><i class="bi bi-calendar-week"></i></span>
+                <h2 class="admin-card__title flex-grow-1">حجوزات اليوم</h2>
+                <a class="admin-link" asp-action="Bookings">عرض الكل <i class="bi bi-chevron-left"></i></a>
+            </header>
+            <div class="table-responsive">
+                <table class="table admin-table align-middle mb-0">
+                    <thead><tr><th>المريض</th><th>العيادة</th><th>الوقت</th><th>المصدر</th></tr></thead>
+                    <tbody>
+                        @foreach (var b in Model.Today)
+                        {
+                            <tr>
+                                <td><strong>@b.PatientName</strong></td>
+                                <td>@b.ClinicName</td>
+                                <td class="text-nowrap">@b.Time</td>
+                                <td>
+                                    @if (b.Source == BookingSource.Website) { <span class="status status--web">من الموقع</span> }
+                                    else { <span class="status status--clinic">زيارة للعيادة</span> }
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Today.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-4">لا توجد حجوزات اليوم</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <section class="admin-card h-100">
+            <header class="admin-card__head">
+                <span class="admin-card__icon tone-orange"><i class="bi bi-bell"></i></span>
+                <h2 class="admin-card__title flex-grow-1">آخر الإشعارات</h2>
+                <a class="admin-link" asp-action="Notifications">عرض الكل <i class="bi bi-chevron-left"></i></a>
+            </header>
+            <ul class="notif-list">
+                @foreach (var n in Model.Notifications)
+                {
+                    <li class="notif @(n.IsRead ? "" : "notif--unread")">
+                        <i class="bi bi-calendar-plus"></i>
+                        <div><div>@n.Message</div><small>@n.TimeAgo</small></div>
+                    </li>
+                }
+            </ul>
+        </section>
+    </div>
+</div>

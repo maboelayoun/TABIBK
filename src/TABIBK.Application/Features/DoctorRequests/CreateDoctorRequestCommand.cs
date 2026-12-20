@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using Microsoft.AspNetCore.Http;
 
 namespace TABIBK.Application.Features.DoctorRequests.CreateDoctorRequest;
 
@@ -10,6 +11,6 @@ public record CreateDoctorRequestCommand(
     string City,
     string ProfessionalTitle,
     int YearsOfExperience,
-    string PersonalPhotoPath,
-    string LicenseFilePath
+    IFormFile PersonalPhotoPath,
+    IFormFile LicenseFilePath
 ) : IRequest<int>;

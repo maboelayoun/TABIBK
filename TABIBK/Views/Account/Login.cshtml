@@ -4,11 +4,6 @@
     ViewData["Title"] = "تسجيل الدخول";
     ViewData["AccountPage"] = "login";
 
-    var password = new AccountPasswordField(
-        "account-password",
-        "كلمة المرور",
-        "current-password");
-
     var resetNotice = new AccountNotice(
         "password-reset",
         "استعادة كلمة المرور",
@@ -21,105 +16,80 @@
 }
 
 <div class="account-page account-page--login">
-
     <section class="account-panel" aria-labelledby="account-title">
-
         <div class="account-panel__inner">
 
             <header class="account-heading">
-
                 <h1 id="account-title">تسجيل الدخول</h1>
-
                 <p>أهلاً بعودتك إلى طبيبك</p>
-
                 <partial name="_Icon" model='"swoosh"' />
-
             </header>
 
-            <form asp-controller="Account"
-                  asp-action="Login"
-                  method="post"
-                  class="account-form">
+            <form asp-controller="Account" asp-action="Login" method="post" class="account-form">
 
+                @* يعرض أخطاء السيرفر مثل: رقم الهاتف أو كلمة المرور غير صحيحة *@
+                <div asp-validation-summary="ModelOnly" class="account-field__error" role="alert"></div>
+
+                <!-- رقم الهاتف -->
                 <div class="account-field">
-
-                    <label asp-for="PhoneNumber"> رقم الهاتف</label>
-
-                    <input asp-for="PhoneNumber"
-                           class="account-input"
-                         />
-
-                    <span asp-validation-for="PhoneNumber"
-                          class="text-danger"></span>
-
+                    <label asp-for="PhoneNumber">رقم الهاتف</label>
+                    <div class="account-field__control">
+                        <div class="account-input">
+                            <input asp-for="PhoneNumber"
+                                   type="tel"
+                                   dir="ltr"
+                                   autocomplete="tel"
+                                   placeholder="10XXXXXXXX"
+                                   aria-describedby="phone-error" />
+                        </div>
+                        <span asp-validation-for="PhoneNumber" id="phone-error" class="account-field__error"></span>
+                    </div>
                 </div>
 
+                <!-- كلمة المرور -->
                 <div class="account-field">
-
                     <label asp-for="Password">كلمة المرور</label>
-
-                    <input asp-for="Password"
-                           type="password"
-                           class="account-input" />
-
-                    <span asp-validation-for="Password"
-                          class="text-danger"></span>
-
+                    <div class="account-field__control">
+                        <div class="account-input">
+                            <input asp-for="Password"
+                                   type="password"
+                                   autocomplete="current-password"
+                                   placeholder="أدخل كلمة المرور"
+                                   aria-describedby="password-error" />
+                        </div>
+                        <span asp-validation-for="Password" id="password-error" class="account-field__error"></span>
+                    </div>
                 </div>
 
                 <div class="account-options">
-
                     <label class="account-check">
-
                         <input asp-for="RememberMe" />
-
                         تذكرني
-
                     </label>
 
-                    <button class="account-link"
-                            type="button"
-                            data-dialog-open="@resetNotice.Id">
-
+                    <button class="account-link" type="button" aria-haspopup="dialog" data-dialog-open="@resetNotice.Id">
                         نسيت كلمة المرور؟
-
                     </button>
-
                 </div>
 
-                <button type="submit"
-                        class="button button--primary account-submit">
-
-                    تسجيل الدخول
-
-                </button>
-
+                <button type="submit" class="button button--primary account-submit">تسجيل الدخول</button>
             </form>
 
-                      <p class="account-switch">
-
+            <p class="account-switch">
                 ليس لديك حساب؟
-
-                <a asp-action="Register" asp-asp-controller="account" class="account-link">
-                    إنشاء حساب مريض
-                </a>
-
+                <a asp-controller="Account" asp-action="Register" class="account-link">إنشاء حساب مريض</a>
             </p>
 
             <partial name="_JoinAsDoctor" />
-
             <partial name="_AccountLegal" />
-
         </div>
-
     </section>
 
+    @* نفس الصور والجانب الأيسر زي ما هو *@
     <partial name="_AccountAside" model="false" />
-
 </div>
 
 <partial name="_AccountNotice" model="resetNotice" />
-
 <partial name="_AccountNotice" model="codeNotice" />
 
 @section Scripts

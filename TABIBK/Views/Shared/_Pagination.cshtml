@@ -1,0 +1,83 @@
+@* الاستخدام: <partial name="_Pagination" model="Model" />  (الـ Model من نوع PagedResult<T>) *@
+@model TABIBK.Models.Common.IPagedInfo
+@{
+    var request = ViewContext.HttpContext.Request;
+
+    // يبني الرابط ويحافظ على باقي الـ query string (بحث، فلتر...)
+    string Link(int page, int? size = null)
+    {
+        var pairs = request.Query
+            .Where(q => q.Key != "page" && q.Key != "pageSize")
+            .Select(q => $"{Uri.EscapeDataString(q.Key)}={Uri.EscapeDataString(q.Value.ToString())}")
+            .ToList();
+        pairs.Add($"pageSize={size ?? Model.PageSize}");
+        pairs.Add($"page={page}");
+        return $"{request.Path}?{string.Join("&", pairs)}";
+    }
+
+    // الأرقام الظاهرة: الأولى والأخيرة والحالية ±2 (والباقي نقط ...)
+    var pages = new List<int>();
+    for (var p = 1; p <= Model.TotalPages; p++)
+    {
+        if (p == 1 || p == Model.TotalPages || Math.Abs(p - Model.Page) <= 2) pages.Add(p);
+    }
+    var previous = 0;
+}
+
+@if (Model.TotalCount > 0)
+{
+    <nav class="admin-pager" aria-label="التنقل بين الصفحات">
+        <div class="admin-pager__info">
+            عرض <strong>@Model.FromItem</strong> – <strong>@Model.ToItem</strong> من <strong>@Model.TotalCount</strong>
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                    @if (Model.Page == 1)
+                    {
+                        <span class="page-link" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
+                    }
+                    else
+                    {
+                        <a class="page-link" href="@Link(Model.Page - 1)" aria-label="الصفحة السابقة"><i class="bi bi-chevron-right"></i></a>
+                    }
+                </li>
+
+                @foreach (var p in pages)
+                {
+                    if (p - previous > 1)
+                    {
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                    }
+                    <li class="page-item @(p == Model.Page ? "active" : "")" aria-current="@(p == Model.Page ? "page" : null)">
+                        <a class="page-link" href="@Link(p)">@p</a>
+                    </li>
+                    previous = p;
+                }
+
+                <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
+                    @if (Model.Page == Model.TotalPages)
+                    {
+                        <span class="page-link" aria-hidden="true"><i class="bi bi-chevron-left"></i></span>
+                    }
+                    else
+                    {
+                        <a class="page-link" href="@Link(Model.Page + 1)" aria-label="الصفحة التالية"><i class="bi bi-chevron-left"></i></a>
+                    }
+                </li>
+            </ul>
+        }
+
+        <label class="admin-pager__size">
+            عدد الصفوف
+            <select class="form-select form-select-sm" onchange="location.href=this.value" aria-label="عدد الصفوف في الصفحة">
+                @foreach (var size in new[] { 5, 10, 20, 50 })
+                {
+                    <option value="@Link(1, size)" selected="@(size == Model.PageSize)">@size</option>
+                }
+            </select>
+        </label>
+    </nav>
+}

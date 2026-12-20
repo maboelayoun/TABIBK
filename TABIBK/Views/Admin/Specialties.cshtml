@@ -1,7 +1,10 @@
-@model List<TABIBK.Models.Admin.SpecialtyRow>
+@model TABIBK.Models.Common.PagedResult<TABIBK.Models.Admin.SpecializationViewModel>
+
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = "التخصصات";
+
+    var apiBaseUrl = "https://localhost:52118";
 }
 
 <div class="admin-page-head">
@@ -11,45 +14,196 @@
     </div>
 </div>
 
-@if (TempData["Msg"] is string msg)
-{
-    <div class="alert alert-success" role="status">@msg</div>
-}
-@if (TempData["Error"] is string err)
-{
-    <div class="alert alert-danger" role="alert">@err</div>
-}
-
 <div class="row g-4">
+
+    <!-- ===== إضافة تخصص ===== -->
     <div class="col-12 col-xl-4">
         <section class="admin-card">
             <header class="admin-card__head">
                 <span class="admin-card__icon tone-green"><i class="bi bi-plus-square"></i></span>
                 <h2 class="admin-card__title">إضافة تخصص</h2>
             </header>
-            <form asp-action="AddSpecialty" method="post" class="d-grid gap-3">
+
+            <form asp-action="AddSpecialty" method="post" enctype="multipart/form-data" class="d-grid gap-3">
                 <div>
-                    <label for="specialty-name" class="form-label">اسم التخصص</label>
-                    <input id="specialty-name" name="name" class="form-control" placeholder="مثال: الأنف والأذن" required />
+                    <label class="form-label">اسم التخصص بالعربية</label>
+                    <input name="NameAr" class="form-control" placeholder="مثال: القلب والأوعية" required />
                 </div>
-                <button class="btn btn-primary" type="submit">إضافة التخصص</button>
+
+                <div>
+                    <label class="form-label">اسم التخصص بالإنجليزية</label>
+                    <input name="NameEn" class="form-control" placeholder="Example: Cardiology" dir="ltr" required />
+                </div>
+
+                <div>
+                    <label class="form-label">أيقونة التخصص</label>
+                    <input type="file" name="IconUrl" class="form-control" accept="image/*"
+                           onchange="previewImage(event)"  />
+                    <div class="text-center mt-3">
+                        <img id="iconPreview" src="" alt="معاينة الأيقونة"
+                             class="rounded-circle border shadow-sm"
+                             style="width:80px;height:80px;object-fit:cover;display:none" />
+                    </div>
+                </div>
+
+                <button class="btn btn-primary w-100" type="submit">إضافة التخصص</button>
             </form>
         </section>
     </div>
 
+    <!-- ===== جدول التخصصات ===== -->
     <div class="col-12 col-xl-8">
         <section class="admin-card">
             <div class="table-responsive">
                 <table class="table admin-table align-middle mb-0">
-                    <thead><tr><th>التخصص</th><th>عدد الأطباء</th></tr></thead>
+                    <thead>
+                        <tr>
+                            <th>الاسم بالعربية</th>
+                            <th>الاسم بالإنجليزية</th>
+                            <th>الأيقونة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
                     <tbody>
-                        @foreach (var s in Model)
+                        @foreach (var s in Model.Items)
                         {
-                            <tr><td><strong>@s.Name</strong></td><td>@s.DoctorsCount</td></tr>
+                            var iconUrl = $"{apiBaseUrl}{s.IconUrl}";
+                            <tr>
+                                <td><strong>@s.NameAr</strong></td>
+                                <td dir="ltr" class="text-end">@s.NameEn</td>
+                                <td>
+                                   @if(s.IconUrl !=null){
+                                    <img src="@iconUrl" alt="@s.NameAr" width="50" height="50"
+                                         class="rounded-circle border" style="object-fit:cover" />
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+
+                                        @* زرار التعديل يفتح النافذة ويملأها ببيانات الصف *@
+                                        <button type="button" class="btn btn-sm btn-warning"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#editSpecialtyModal"
+                                                data-id="@s.Id"
+                                                data-name-ar="@s.NameAr"
+                                                data-name-en="@s.NameEn"
+                                                data-icon="@iconUrl">
+                                            <i class="bi bi-pencil-square"></i> تعديل
+                                        </button>
+
+                                        <form asp-action="DeleteSpecialty" asp-route-id="@s.Id" asp-route-page="@Model.Page" method="post"
+                                              data-confirm="هل أنت متأكد من حذف التخصص «@(s.NameAr)»؟ لا يمكن التراجع عن هذا الإجراء."
+                                              data-confirm-title="حذف التخصص"
+                                              data-confirm-ok="نعم، احذف">
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="bi bi-trash"></i> حذف
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
                         }
                     </tbody>
                 </table>
             </div>
+
+            <partial name="_Pagination" model="Model" />
         </section>
     </div>
 </div>
+
+<!-- ===== نافذة تعديل التخصص ===== -->
+<div class="modal fade" id="editSpecialtyModal" tabindex="-1" aria-labelledby="editSpecialtyTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="EditSpecialty" method="post" enctype="multipart/form-data" class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="editSpecialtyTitle">تعديل التخصص</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+            </div>
+
+            <div class="modal-body d-grid gap-3">
+                <input type="hidden" name="Id" id="edit-id" />
+                <input type="hidden" name="page" value="@Model.Page" />
+
+                <div>
+                    <label for="edit-name-ar" class="form-label">اسم التخصص بالعربية</label>
+                    <input id="edit-name-ar" name="NameAr" class="form-control" required />
+                </div>
+
+                <div>
+                    <label for="edit-name-en" class="form-label">اسم التخصص بالإنجليزية</label>
+                    <input id="edit-name-en" name="NameEn" class="form-control" dir="ltr" required />
+                </div>
+
+                <div>
+                    <label for="edit-icon" class="form-label">الأيقونة</label>
+                    <div class="d-flex align-items-center gap-3">
+                       
+                        <img id="edit-icon-preview" src="" alt="الأيقونة الحالية"
+                             class="rounded-circle border shadow-sm flex-shrink-0"
+                             style="width:64px;height:64px;object-fit:cover" />
+
+                        <div class="flex-grow-1">
+                            <input id="edit-icon" type="file" name="Icon" class="form-control" accept="image/*" />
+                            <div class="form-text">اتركه فارغاً للإبقاء على الأيقونة الحالية</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">إلغاء</button>
+                <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts
+{
+    <script>
+        const MAX_ICON_MB = 2;
+
+        // معاينة الأيقونة في فورم الإضافة
+        function previewImage(event) {
+            const img = document.getElementById('iconPreview');
+            const file = event.target.files[0];
+            if (!file) { img.style.display = 'none'; return; }
+            if (file.size > MAX_ICON_MB * 1024 * 1024) {
+                showToast('error', 'حجم الصورة كبير، الحد الأقصى ' + MAX_ICON_MB + ' ميجابايت');
+                event.target.value = '';
+                img.style.display = 'none';
+                return;
+            }
+            img.src = URL.createObjectURL(file);
+            img.style.display = 'block';
+        }
+
+        // نافذة التعديل: تتملأ ببيانات الصف اللي ضغطت عليه
+        (function () {
+            const modal = document.getElementById('editSpecialtyModal');
+            const preview = document.getElementById('edit-icon-preview');
+            const fileInput = document.getElementById('edit-icon');
+
+            modal.addEventListener('show.bs.modal', function (e) {
+                const btn = e.relatedTarget;
+                document.getElementById('edit-id').value = btn.dataset.id;
+                document.getElementById('edit-name-ar').value = btn.dataset.nameAr;
+                document.getElementById('edit-name-en').value = btn.dataset.nameEn;
+                preview.src = btn.dataset.icon;
+                fileInput.value = '';
+            });
+
+            fileInput.addEventListener('change', function (e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                if (file.size > MAX_ICON_MB * 1024 * 1024) {
+                    showToast('error', 'حجم الصورة كبير، الحد الأقصى ' + MAX_ICON_MB + ' ميجابايت');
+                    fileInput.value = '';
+                    return;
+                }
+                preview.src = URL.createObjectURL(file);
+            });
+        })();
+    </script>
+}

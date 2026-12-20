@@ -1,0 +1,84 @@
+@model TABIBK.Models.DoctorPanel.DoctorReportViewModel
+@{
+    Layout = "_DoctorLayout";
+    ViewData["Title"] = "التقارير";
+
+    var total = Math.Max(Model.TotalExamined, 1);
+    var webPct = (int)Math.Round(Model.FromWebsite * 100.0 / total);
+    var clinicPct = 100 - webPct;
+    var max = Math.Max(Model.Months.Max(m => m.Total), 1);
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1 class="admin-title">التقارير</h1>
+        <p class="admin-subtitle">عدد المرضى اللي تم الكشف عليهم، ومن أين جاؤوا</p>
+    </div>
+</div>
+
+<section class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="stat-card">
+            <span class="stat-card__icon tone-green"><i class="bi bi-person-check"></i></span>
+            <div><div class="stat-card__label">إجمالي من تم الكشف عليهم</div><div class="stat-card__value">@Model.TotalExamined</div><div class="stat-card__note">آخر 6 شهور</div></div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="stat-card">
+            <span class="stat-card__icon tone-blue"><i class="bi bi-globe2"></i></span>
+            <div><div class="stat-card__label">حجزوا من الموقع</div><div class="stat-card__value">@Model.FromWebsite</div><div class="stat-card__note">@webPct%</div></div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="stat-card">
+            <span class="stat-card__icon tone-violet"><i class="bi bi-hospital"></i></span>
+            <div><div class="stat-card__label">زاروا العيادة وسجّلتهم</div><div class="stat-card__value">@Model.FromClinic</div><div class="stat-card__note">@clinicPct%</div></div>
+        </div>
+    </div>
+</section>
+
+<section class="admin-card mb-4">
+    <header class="admin-card__head">
+        <span class="admin-card__icon tone-green"><i class="bi bi-pie-chart"></i></span>
+        <h2 class="admin-card__title">مصدر المرضى</h2>
+    </header>
+    <div class="progress split-bar" role="img" aria-label="من الموقع @webPct% ومن العيادة @clinicPct%">
+        <div class="progress-bar split-bar__web" style="width:@webPct%">من الموقع @webPct%</div>
+        <div class="progress-bar split-bar__clinic" style="width:@clinicPct%">من العيادة @clinicPct%</div>
+    </div>
+</section>
+
+<section class="admin-card">
+    <header class="admin-card__head">
+        <span class="admin-card__icon tone-blue"><i class="bi bi-bar-chart-line"></i></span>
+        <h2 class="admin-card__title flex-grow-1">المرضى شهرياً</h2>
+        <span class="legend"><i class="dot dot--web"></i> الموقع</span>
+        <span class="legend"><i class="dot dot--clinic"></i> العيادة</span>
+    </header>
+
+    <div class="bars" role="img" aria-label="رسم بياني لعدد المرضى شهرياً">
+        @foreach (var m in Model.Months)
+        {
+            <div class="bars__col">
+                <div class="bars__stack" title="@m.Label: @m.Total">
+                    <div class="bars__seg bars__seg--clinic" style="height:@(m.Clinic * 100 / max)%"></div>
+                    <div class="bars__seg bars__seg--web" style="height:@(m.Website * 100 / max)%"></div>
+                </div>
+                <div class="bars__total">@m.Total</div>
+                <div class="bars__label">@m.Label</div>
+            </div>
+        }
+    </div>
+
+    <div class="table-responsive mt-4">
+        <table class="table admin-table align-middle mb-0">
+            <thead><tr><th>الشهر</th><th>من الموقع</th><th>من العيادة</th><th>الإجمالي</th></tr></thead>
+            <tbody>
+                @foreach (var m in Model.Months)
+                {
+                    <tr><td>@m.Label</td><td>@m.Website</td><td>@m.Clinic</td><td><strong>@m.Total</strong></td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

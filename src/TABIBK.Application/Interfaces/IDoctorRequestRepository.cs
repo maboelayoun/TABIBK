@@ -14,6 +14,7 @@ namespace TABIBK.Application.Interfaces
         Task<DoctorRequest?> GetByIdAsync(int id);
         Task<DoctorRequest?> GetByPhoneAsync(string PhoneNumber);
         Task<List<DoctorRequest>> GetPendingAsync();
+        Task<DoctorRequest?> GetByIdWithSpecializationAsync(int id);
         Task SaveChangesAsync();
     }
 }

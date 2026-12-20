@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using System.IO;
 using TABIBK.Application.Interfaces;
 using TABIBK.Infrastructure.Configurations;
 using TABIBK.Infrastructure.Services;
@@ -15,11 +17,22 @@ public static class DependencyInjection
 
         s.AddScoped<IEmailService,
             EmailService>();
+        s.AddScoped<IEmailTemplateService,EmailTemplateService>();
         s.Configure<JwtSettings>(
      c.GetSection("JwtSettings"));
 
         s.AddScoped<IJwtTokenService,
             JwtTokenService>();
+        #region saving files to wwwroot folder
+        s.AddScoped<IFileStorageService>(sp =>
+        {
+            var environment = sp.GetRequiredService<IWebHostEnvironment>();
+
+            return new FileStorageService(
+                environment.WebRootPath
+                    ?? Path.Combine(environment.ContentRootPath, "wwwroot"));
+        });
+        #endregion
 
         return s;
     }
