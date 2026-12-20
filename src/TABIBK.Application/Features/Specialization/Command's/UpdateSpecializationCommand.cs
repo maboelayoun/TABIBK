@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using Microsoft.AspNetCore.Http;
 using System;
 
 namespace TABIBK.Application.Features.Specializations.UpdateSpecialization;
@@ -9,5 +10,5 @@ public record UpdateSpecializationCommand(
     string NameEn,
     DateTime UpdatedDate,
     bool IsActive,
-    string? IconUrl
+    IFormFile? IconUrl
 ) : IRequest<bool>;

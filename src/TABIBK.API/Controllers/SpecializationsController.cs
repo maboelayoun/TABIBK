@@ -19,7 +19,7 @@ public class SpecializationsController
 
     [HttpPost]
     public async Task<IActionResult> Create(
-        CreateSpecializationCommand command)
+      [FromForm] CreateSpecializationCommand command)
     {
         var id =
             await _mediator.Send(command);
@@ -41,7 +41,7 @@ public class SpecializationsController
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(
     int id,
-    UpdateSpecializationCommand command)
+    [FromForm]  UpdateSpecializationCommand command)
     {
         if (id != command.Id)
             return BadRequest();

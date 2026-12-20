@@ -1,0 +1,163 @@
+﻿@model TABIBK.Models.DoctorRequests.DoctorRequestItem
+@inject IConfiguration Config
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "تفاصيل طلب الانضمام";
+
+    var isPending = string.IsNullOrEmpty(Model.Status) || Model.Status.Equals("Pending", StringComparison.OrdinalIgnoreCase);
+    var st = Model.Status switch
+    {
+        var s when string.Equals(s, "Approved", StringComparison.OrdinalIgnoreCase) => ("status--ok", "bi-check2", "مقبول"),
+        var s when string.Equals(s, "Rejected", StringComparison.OrdinalIgnoreCase) => ("status--done", "bi-x", "مرفوض"),
+        _ => ("status--review", "bi-clock", "قيد المراجعة")
+    };
+
+    // الصور محفوظة في wwwroot بتاع مشروع الـ API، فنبني الرابط من عنوان الـ API
+    var apiBaseUrl = Config["ApiSettings:BaseUrl"] ?? "https://localhost:52118";
+    string? FileUrl(string? name) => TABIBK.Helpers.ApiFiles.Url(apiBaseUrl, name);
+    // System.IO مش متضافة تلقائياً في الـ Razor، فبنكتب الاسم كامل
+    string Ext(string? name) =>
+        string.IsNullOrEmpty(name) ? "" : System.IO.Path.GetExtension(name).ToLowerInvariant();
+    bool IsImage(string? name) => new[] { ".jpg", ".jpeg", ".png", ".webp" }.Contains(Ext(name));
+    bool IsPdf(string? name) => Ext(name) == ".pdf";
+
+    var photoUrl = FileUrl(Model.PersonalPhotoPath);
+    var licenseUrl = FileUrl(Model.LicenseFilePath);
+    var initial = string.IsNullOrWhiteSpace(Model.FullName) ? "د" : Model.FullName.Replace("د. ", "").Trim()[..1];
+    string Dash(string? v) => string.IsNullOrWhiteSpace(v) ? "—" : v;
+}
+
+<div class="req-head">
+    <div>
+        <h1 class="admin-title">تفاصيل طلب انضمام طبيب</h1>
+        <p class="req-meta">
+            <span>طلب رقم #@Model.Id</span>
+            <span class="status @st.Item1"><i class="bi @st.Item2"></i> @st.Item3</span>
+        </p>
+    </div>
+    <a class="btn btn-outline-primary" asp-action="DoctorRequests">
+        العودة إلى الطلبات <i class="bi bi-arrow-left"></i>
+    </a>
+</div>
+
+<div class="row g-4">
+
+    <!-- ===== البيانات ===== -->
+    <div class="col-12 col-xl-8">
+        <section class="admin-card h-100">
+
+            <div class="req-profile">
+                @if (photoUrl is not null && IsImage(Model.PersonalPhotoPath))
+                {
+                    <img class="req-avatar" src="@photoUrl" alt="@Model.FullName" />
+                }
+                else
+                {
+                    <span class="req-avatar req-avatar--initial tone-green">@initial</span>
+                }
+                <div>
+                    <h2 class="req-name">@Model.FullName</h2>
+                    <p class="req-sub">@Dash(Model.ProfessionalTitle)@(string.IsNullOrWhiteSpace(Model.SpecializationName) ? "" : " — " + Model.SpecializationName)</p>
+                </div>
+            </div>
+
+            <h3 class="req-section"><i class="bi bi-person"></i> البيانات الشخصية والمهنية</h3>
+            <div class="info-grid">
+                <div class="info-item"><span class="info-item__label">الاسم الكامل</span><span class="info-item__value">@Dash(Model.FullName)</span></div>
+                <div class="info-item"><span class="info-item__label">التخصص</span><span class="info-item__value">@Dash(Model.SpecializationName)</span></div>
+                <div class="info-item"><span class="info-item__label">البريد الإلكتروني</span><span class="info-item__value" dir="ltr">@Dash(Model.Email)</span></div>
+                <div class="info-item"><span class="info-item__label">رقم الهاتف</span><span class="info-item__value" dir="ltr">@Dash(Model.PhoneNumber)</span></div>
+                <div class="info-item"><span class="info-item__label">سنوات الخبرة</span><span class="info-item__value">@Model.YearsOfExperience سنوات</span></div>
+                <div class="info-item"><span class="info-item__label">المدينة</span><span class="info-item__value">@Dash(Model.City)</span></div>
+                <div class="info-item"><span class="info-item__label">تاريخ تقديم الطلب</span><span class="info-item__value">@(Model.CreatedAt?.ToString("yyyy-MM-dd") ?? "—")</span></div>
+            </div>
+
+          @*   @if (!string.IsNullOrWhiteSpace(Model.Bio))
+            {
+                <h3 class="req-section"><i class="bi bi-file-text"></i> نبذة عن الطبيب</h3>
+                <p class="req-bio">@Model.Bio</p>
+            } *@
+        </section>
+    </div>
+
+    <!-- ===== المرفقات ===== -->
+    <div class="col-12 col-xl-4">
+        <section class="admin-card h-100">
+            <h2 class="admin-card__title mb-3">المرفقات</h2>
+
+            <!-- الصورة الشخصية -->
+            <div class="attach-card">
+                <h3 class="attach-card__title"><i class="bi bi-person"></i> الصورة الشخصية</h3>
+                @if (photoUrl is not null && IsImage(Model.PersonalPhotoPath))
+                {
+                    <img class="attach-preview" src="@photoUrl" alt="الصورة الشخصية" />
+                    <a class="attach-btn" href="@photoUrl" target="_blank" rel="noopener"><i class="bi bi-eye"></i> عرض الصورة</a>
+                }
+                else
+                {
+                    <div class="attach-preview attach-preview--empty"><i class="bi bi-image"></i><span>لم يتم إرفاق صورة</span></div>
+                    <span class="attach-btn attach-btn--disabled"><i class="bi bi-eye-slash"></i> غير متاح</span>
+                }
+            </div>
+
+            <!-- الشهادة الطبية -->
+            <div class="attach-card">
+                <h3 class="attach-card__title"><i class="bi bi-file-earmark-text"></i> الشهادة الطبية</h3>
+                @if (licenseUrl is not null && IsImage(Model.LicenseFilePath))
+                {
+                    <img class="attach-preview" src="@licenseUrl" alt="الشهادة الطبية" />
+                }
+                else if (licenseUrl is not null && IsPdf(Model.LicenseFilePath))
+                {
+                    <div class="attach-preview attach-preview--file"><i class="bi bi-file-earmark-pdf"></i><span>ملف PDF</span></div>
+                }
+                else
+                {
+                    <div class="attach-preview attach-preview--empty"><i class="bi bi-file-earmark"></i><span>لم يتم إرفاق شهادة</span></div>
+                }
+
+                @if (licenseUrl is not null)
+                {
+                    <a class="attach-btn" href="@licenseUrl" target="_blank" rel="noopener">
+                        <i class="bi bi-eye"></i> عرض الشهادة
+                        @if (IsPdf(Model.LicenseFilePath))
+                        {
+                            <span class="attach-badge">PDF</span>
+                        }
+                    </a>
+                }
+                else
+                {
+                    <span class="attach-btn attach-btn--disabled"><i class="bi bi-eye-slash"></i> غير متاح</span>
+                }
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- ===== قرار المراجعة ===== -->
+<section class="admin-card decision-bar mt-4" aria-labelledby="decision-title">
+    <h2 class="decision-bar__title" id="decision-title"><i class="bi bi-hammer"></i> قرار المراجعة</h2>
+
+    @if (isPending)
+    {
+        <form asp-action="ApproveRequest" asp-route-id="@Model.Id" method="post"
+              data-confirm="سيتم قبول الدكتور @(Model.FullName) وإنشاء حسابه وإرسال بيانات الدخول إلى بريده."
+              data-confirm-title="قبول الطلب"
+              data-confirm-ok="نعم، اقبل"
+              data-confirm-tone="primary">
+            <button type="submit" class="btn btn-success decision-btn"><i class="bi bi-check-lg"></i> قبول الطلب</button>
+        </form>
+
+        <form asp-action="RejectRequest" asp-route-id="@Model.Id" method="post"
+              data-confirm="هل تريد رفض طلب انضمام @(Model.FullName)؟ سيصله بريد بالرفض."
+              data-confirm-title="رفض الطلب"
+              data-confirm-ok="نعم، ارفض">
+            <button type="submit" class="btn btn-outline-danger decision-btn"><i class="bi bi-x-lg"></i> رفض الطلب</button>
+        </form>
+    }
+    else
+    {
+        <span class="status @st.Item1"><i class="bi @st.Item2"></i> تمت مراجعة هذا الطلب: @st.Item3</span>
+    }
+</section>

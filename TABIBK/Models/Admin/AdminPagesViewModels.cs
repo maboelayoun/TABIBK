@@ -23,13 +23,27 @@ public class PatientRow
     public int BookingsCount { get; set; }
 }
 
-public class SpecialtyRow
+
+public class CreateSpecializationViewModel
+{
+    public string NameAr { get; set; } = string.Empty;
+
+    public string NameEn { get; set; } = string.Empty;
+
+    public IFormFile IconUrl { get; set; }
+}
+public class SpecializationViewModel
 {
     public int Id { get; set; }
-    public string Name { get; set; } = string.Empty;
+
+    public string NameAr { get; set; }
+
+    public string NameEn { get; set; }
+
+    public string? IconUrl { get; set; }
+
     public int DoctorsCount { get; set; }
 }
-
 public class SettingsViewModel
 {
     [Required(ErrorMessage = "اسم المنصة مطلوب")]

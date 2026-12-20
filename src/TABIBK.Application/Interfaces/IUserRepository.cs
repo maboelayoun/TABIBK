@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TABIBK.Domain.Entities;
+using TABIBK.Domain.Enums;
 
 namespace TABIBK.Application.Interfaces
 {
@@ -11,6 +12,7 @@ namespace TABIBK.Application.Interfaces
     {
         Task<User?> GetByPhoneNumberAsync(string phoneNumber);
         Task<User?> GetByEmailAsync(string Email);
+        Task<List<User>> GetByRoleAsync(UserRole role);
 
         Task AddAsync(User user);
 

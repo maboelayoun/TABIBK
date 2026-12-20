@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TABIBK.Domain.Entities;
+using TABIBK.Domain.Enums;
 
 namespace TABIBK.Persistence.Context
 {
@@ -42,7 +43,28 @@ namespace TABIBK.Persistence.Context
 
             modelBuilder.ApplyConfigurationsFromAssembly(
                 typeof(ApplicationDbContext).Assembly);
+            //modelBuilder.Entity<User>().HasData(
+            //    new User
+            //    {
+            //        Id = 1,
+            //        FullName = "محمود ابوالعيون",
+            //        PhoneNumber = "99999999",
+            //        Email = "admin@tabibk.com",
+
+            //        //PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@123"),
+            //        PasswordHash = "$2a$11$FRjMRyGoeiI5h / W62 / HNu.4rmNJI0 / RKPfKnaLnwRWEhqY.jekzwW",
+
+            //        Role = UserRole.Admin,
+
+            //        IsVerified = true,
+
+            //        IsActive = true,
+
+            //        CreatedDate = new DateTime(2026, 1, 1)
+            //    });
         }
+
+        
 
     }
 }

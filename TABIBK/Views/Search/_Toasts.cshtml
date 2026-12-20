@@ -1,0 +1,9 @@
+@* ضعه مرة واحدة قبل </body> في كل Layout: <partial name="_Toasts" /> *@
+@{
+    var type = TempData["toast.type"] as string ?? "success";
+    var message = TempData["toast.message"] as string;
+}
+<link rel="stylesheet" href="~/css/toast.css" asp-append-version="true" />
+<div id="toast-stack" class="toast-stack" aria-live="polite"
+     data-toast-type="@type" data-toast-message="@message"></div>
+<script src="~/js/toast.js" asp-append-version="true"></script>

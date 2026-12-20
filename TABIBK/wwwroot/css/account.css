@@ -363,7 +363,118 @@ button.account-link { min-block-size: 2.75rem; }
     .account-aside__copy p { margin-block-start: .42rem; color: var(--muted); font-size: clamp(1.16rem, 2.08vw, 2.05rem); font-weight: 650; line-height: 1.5; text-wrap: balance; }
     .account-aside__copy .icon { inline-size: clamp(5rem, 9.1vw, 8.7rem); margin-block-start: 1rem; }
 }
+.account-select {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px 0 42px;
+    border: 1px solid #CBD5E1;
+    border-radius: 12px;
+    background-color: #FFFFFF;
+    color: #0F172A;
+    font-size: 15px;
+    font-family: inherit;
+    direction: rtl;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
 
+    .account-select:focus {
+        outline: none;
+        border-color: #0EA5A4;
+        box-shadow: 0 0 0 3px rgba(14, 165, 164, 0.12);
+    }
+
+    .account-select:hover {
+        border-color: #0EA5A4;
+    }
+
+    .account-select option {
+        padding: 12px;
+    }
+.upload-box {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.upload-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.upload-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 180px;
+    padding: 24px;
+    background: #F8FAFC;
+    border: 2px dashed #CBD5E1;
+    border-radius: 16px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s ease;
+}
+
+    .upload-label:hover {
+        background: #F0FDFA;
+        border-color: #0EA5A4;
+    }
+
+.upload-input:focus-visible + .upload-label {
+    outline: 3px solid #0EA5A4;
+    outline-offset: 3px;
+}
+
+.upload-icon {
+    font-size: 36px;
+    color: #0EA5A4;
+}
+
+.upload-label strong {
+    font-size: 16px;
+    color: #0F172A;
+}
+
+.upload-label small {
+    font-size: 13px;
+    color: #64748B;
+}
+
+.upload-button {
+    background: #0EA5A4;
+    color: white;
+    padding: 9px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.upload-filename {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #0F766E;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.upload-preview {
+    display: block;
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin: 12px auto 0;
+    border: 2px solid #CCFBF1;
+}
+
+    .upload-preview[hidden] {
+        display: none;
+    }
 @media (min-width: 80rem) and (max-width: 110rem) {
     .account-aside__image { object-fit: fill; }
 }

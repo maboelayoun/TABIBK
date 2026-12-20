@@ -1,0 +1,49 @@
+@model TABIBK.Models.DoctorRequests.VerifyDoctorOtpViewModel
+@{
+    ViewData["Title"] = "تأكيد البريد الإلكتروني";
+    ViewData["AccountPage"] = "register";
+}
+
+<div class="account-page account-page--register">
+    <section class="account-panel" aria-labelledby="account-title">
+        <div class="account-panel__inner">
+
+            <header class="account-heading">
+                <h1 id="account-title">أدخل رمز التحقق</h1>
+                <p>أرسلنا رمزاً إلى <strong dir="ltr">@Model.Email</strong></p>
+                <partial name="_Icon" model='"swoosh"' />
+            </header>
+
+            <form asp-controller="DoctorRequests" asp-action="VerifyOtp" method="post" class="account-form">
+                <div asp-validation-summary="ModelOnly" class="account-field__error" role="alert"></div>
+                <input type="hidden" asp-for="Email" /> 
+                <input type="hidden" asp-for="PhoneNumber" />
+
+                <div class="account-field">
+                    <label asp-for="Otp">رمز التحقق</label>
+                    <div class="account-field__control">
+                        <div class="account-input">
+                            <input asp-for="Otp" inputmode="numeric" autocomplete="one-time-code"
+                                   maxlength="8" dir="ltr" placeholder="------" autofocus />
+                        </div>
+                        <span asp-validation-for="Otp" class="account-field__error"></span>
+                    </div>
+                </div>
+
+                <button class="button button--primary account-submit" type="submit">تأكيد</button>
+                <p class="account-verification">بعد التأكيد سيصل طلبك إلى فريق الإدارة للمراجعة.</p>
+            </form>
+
+            <p class="account-switch">
+                أخطأت في البريد؟
+                <a class="account-link" asp-action="Join">ارجع وعدّل بياناتك</a>
+            </p>
+        </div>
+    </section>
+    <partial name="_AccountAside" model="true" />
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

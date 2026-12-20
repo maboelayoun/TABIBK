@@ -15,6 +15,7 @@ namespace TABIBK.Domain.Entities
         public string PhoneNumber { get; set; } = string.Empty;
 
         public string? Email { get; set; }
+        //public int role { get; set; }
 
         public int SpecializationId { get; set; }
 
@@ -30,5 +31,6 @@ namespace TABIBK.Domain.Entities
         public bool IsEmailVerified { get; set; }
 
         public DoctorRequestStatus Status { get; set; }
+        public Specialization Specialization { get; set; } = null!;
     }
 }

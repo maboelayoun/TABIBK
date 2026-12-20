@@ -26,7 +26,21 @@ namespace TABIBK.Persistence.Repositories
         {
             return  await _context.Doctors.FirstOrDefaultAsync(x=>x.Id == id);
         }
-
+        public async Task<List<Doctor>> GetAllWithDetailsAsync()
+        {
+            return await _context.Doctors
+                .AsNoTracking()
+                .Include(d => d.User)
+                .Include(d => d.Specialization)
+                .OrderBy(d => d.User.FullName)
+                .ToListAsync();
+        }
+        public async Task<Doctor?> GetByIdWithUserAsync(int id)
+        {
+            return await _context.Doctors
+                .Include(d => d.User)                         // من غير AsNoTracking
+                .FirstOrDefaultAsync(d => d.Id == id);
+        }
         public async Task SaveChangesAsync()
         {
             await _context.SaveChangesAsync();

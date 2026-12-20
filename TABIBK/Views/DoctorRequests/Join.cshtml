@@ -1,0 +1,234 @@
+@model TABIBK.Models.DoctorRequests.JoinDoctorViewModel
+@{
+    ViewData["Title"] = "انضم كطبيب";
+    ViewData["AccountPage"] = "register as A Doctor";
+}
+
+<div class="account-page account-page--register">
+    <section class="account-panel" aria-labelledby="account-title">
+        <div class="account-panel__inner">
+
+            <header class="account-heading">
+                <h1 id="account-title">انضم كطبيب إلى طبيبك</h1>
+                <p>سجّل بياناتك وسنراجع طلبك ونرسل لك النتيجة على بريدك الإلكتروني</p>
+                <partial name="_Icon" model='"swoosh"' />
+            </header>
+
+            <form asp-controller="DoctorRequests" asp-action="Join" method="post" class="account-form" enctype="multipart/form-data">
+
+                <div asp-validation-summary="ModelOnly" class="account-field__error" role="alert"></div>
+
+                <div class="account-field">
+                    <label asp-for="FullName">الاسم بالكامل</label>
+                    <div class="account-field__control">
+                        <div class="account-input">
+                            <input asp-for="FullName" autocomplete="name" placeholder="مثال: د. أحمد علي" />
+                        </div>
+                        <span asp-validation-for="FullName" class="account-field__error"></span>
+                    </div>
+                </div>
+
+                <div class="account-field">
+                    <label asp-for="PhoneNumber">رقم الهاتف</label>
+                    <div class="account-field__control">
+                        <div class="account-input">
+                            <input asp-for="PhoneNumber" type="tel" dir="ltr" autocomplete="tel" placeholder="10XXXXXXXX" />
+                        </div>
+                        <span asp-validation-for="PhoneNumber" class="account-field__error"></span>
+                    </div>
+                </div>
+
+                <div class="account-field">
+                    <label asp-for="Email">البريد الإلكتروني</label>
+                    <div class="account-field__control">
+                        <div class="account-input">
+                            <input asp-for="Email" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com" />
+                        </div>
+                        <p class="account-field__hint">سيصلك رمز التحقق ونتيجة الطلب على هذا البريد</p>
+                        <span asp-validation-for="Email" class="account-field__error"></span>
+                    </div>
+                </div>
+
+                <div class="account-field">
+
+                    <label asp-for="SpecializationId">
+                        التخصص الطبي
+                    </label>
+
+                    <div class="account-field__control">
+
+                        <div class="account-input">
+
+                            <select asp-for="SpecializationId"
+                                    class="account-select"
+                                    asp-items="@(new SelectList(
+                                                                                                Model.Specializations,
+                                                                                                "Id",
+                                                                                                "NameAr"))">
+
+                                <option value="0">
+                                    اختر التخصص الطبي
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <span asp-validation-for="SpecializationId"
+                              class="account-field__error">
+                        </span>
+
+                    </div>
+
+                </div>
+           
+
+                <div class="account-field">
+                    <label asp-for="City">المدينة</label>
+                    <div class="account-field__control">
+                        <div class="account-input">
+                            <input asp-for="City" placeholder="مثال: حولي" />
+                        </div>
+                        <span asp-validation-for="City" class="account-field__error"></span>
+                    </div>
+                </div>
+
+                <div class="account-field">
+                    <label asp-for="ProfessionalTitle">المسمى المهني</label>
+                    <div class="account-field__control">
+                        <div class="account-input">
+                            <input asp-for="ProfessionalTitle" placeholder="مثال: استشاري جراحة العظام" />
+                        </div>
+                        <span asp-validation-for="ProfessionalTitle" class="account-field__error"></span>
+                    </div>
+                </div>
+
+                <div class="account-field">
+                    <label asp-for="YearsOfExperience">سنوات الخبرة</label>
+                    <div class="account-field__control">
+                        <div class="account-input">
+                            <input asp-for="YearsOfExperience" type="number" min="0" max="60" />
+                        </div>
+                        <span asp-validation-for="YearsOfExperience" class="account-field__error"></span>
+                    </div>
+                </div>
+                <!-- Personal Photo -->
+                <div class="account-field">
+                    <label asp-for="PersonalPhoto" class="form-label">
+                        الصورة الشخصية <span class="text-danger">*</span>
+                    </label>
+
+                    <div class="upload-box">
+                        <input asp-for="PersonalPhoto"
+                               type="file"
+                               accept=".jpg,.jpeg,.png,.webp"
+                               class="upload-input"
+                               id="personalPhoto"
+                               data-preview="photoPreview"
+                               data-filename="photoFileName" />
+
+                        <label for="personalPhoto" class="upload-label">
+                            <i class="bi bi-cloud-arrow-up upload-icon"></i>
+                            <strong>اضغط لرفع الصورة الشخصية</strong>
+                            <small>JPG, PNG, WebP - الحد الأقصى 5MB</small>
+                            <span class="upload-button">اختيار صورة</span>
+                        </label>
+
+                        <div id="photoFileName" class="upload-filename"></div>
+
+                        <img id="photoPreview"
+                             class="upload-preview"
+                             alt="معاينة الصورة الشخصية"
+                             hidden />
+                    </div>
+
+                    <span asp-validation-for="PersonalPhoto"
+                          class="account-field__error"></span>
+                </div>
+
+
+                <!-- Medical License -->
+                <div class="account-field">
+                    <label asp-for="LicenseFile" class="form-label">
+                        ترخيص مزاولة المهنة <span class="text-danger">*</span>
+                    </label>
+
+                    <div class="upload-box">
+                        <input asp-for="LicenseFile"
+                               type="file"
+                               accept=".pdf,.jpg,.jpeg,.png"
+                               class="upload-input"
+                               id="licenseFile"
+                               data-filename="licenseFileName" />
+
+                        <label for="licenseFile" class="upload-label">
+                            <i class="bi bi-file-earmark-medical upload-icon"></i>
+                            <strong>اضغط لرفع ترخيص مزاولة المهنة</strong>
+                            <small>PDF, JPG, PNG - الحد الأقصى 5MB</small>
+                            <span class="upload-button">اختيار ملف</span>
+                        </label>
+
+                        <div id="licenseFileName" class="upload-filename"></div>
+                    </div>
+
+                    <span asp-validation-for="LicenseFile"
+                          class="account-field__error"></span>
+                </div>
+                <button class="button button--primary account-submit" type="submit">إرسال الطلب</button>
+                <p class="account-verification">سنرسل رمز تحقق إلى بريدك الإلكتروني لتأكيد الطلب.</p>
+            </form>
+
+            <p class="account-switch">لديك حساب بالفعل؟ <a class="account-link" asp-controller="Account" asp-action="Login">تسجيل الدخول</a></p>
+        </div>
+    </section>
+    <partial name="_AccountAside" model="true" />
+</div>
+
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.querySelectorAll('.upload-input').forEach(input => {
+
+            input.addEventListener('change', function () {
+
+                const file = this.files[0];
+
+                const fileNameElement =
+                    document.getElementById(this.dataset.filename);
+
+                const previewId = this.dataset.preview;
+
+                if (fileNameElement) {
+                    fileNameElement.textContent =
+                        file ? file.name : '';
+                }
+
+                if (previewId) {
+                    const preview =
+                        document.getElementById(previewId);
+
+                    if (preview) {
+                        if (preview.dataset.objectUrl) {
+                            URL.revokeObjectURL(preview.dataset.objectUrl);
+                            delete preview.dataset.objectUrl;
+                        }
+
+                        if (file && file.type.startsWith('image/')) {
+                            const objectUrl = URL.createObjectURL(file);
+                            preview.src = objectUrl;
+                            preview.dataset.objectUrl = objectUrl;
+                            preview.hidden = false;
+                        } else {
+                            preview.removeAttribute('src');
+                            preview.hidden = true;
+                        }
+                    }
+                }
+            });
+
+        });
+    </script>
+}

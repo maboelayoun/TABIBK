@@ -35,6 +35,7 @@ namespace TABIBK.Persistence.Repositories
             return await _context.DoctorRequests
                 .FindAsync(id);
         }
+      
         public async Task<DoctorRequest?> GetByPhoneAsync(string PhoneNumber)
         {
             return await _context.DoctorRequests
@@ -44,12 +45,24 @@ namespace TABIBK.Persistence.Repositories
         public async Task<List<DoctorRequest>> GetPendingAsync()
         {
             return await _context.DoctorRequests
-                .Where(x => x.Status == DoctorRequestStatus.Pending)
-                .ToListAsync();
+                 .AsNoTracking()
+                 .Include(r => r.Specialization)
+                 .Where(r => r.Status == DoctorRequestStatus.Pending && r.IsEmailVerified)
+                 .OrderByDescending(r => r.CreatedDate)
+                 .ToListAsync();
+        }
+        public async Task<DoctorRequest?> GetByIdWithSpecializationAsync(int id)
+        {
+            return await _context.DoctorRequests
+                .AsNoTracking()                          // للقراءة فقط
+                .Include(r => r.Specialization)          // علشان اسم التخصص
+                .FirstOrDefaultAsync(r => r.Id == id);
         }
         public async Task SaveChangesAsync()
         {
             await _context.SaveChangesAsync();
         }
+
+     
     }
 }

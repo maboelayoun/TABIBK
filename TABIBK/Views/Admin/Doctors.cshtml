@@ -1,42 +1,93 @@
-@model List<TABIBK.Models.Admin.DoctorRow>
+@model TABIBK.Models.Common.PagedResult<TABIBK.Models.Admin.DoctorListItem>
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = "الأطباء";
+    string[] tones = { "tone-blue", "tone-violet", "tone-green", "tone-rose" };
 }
 
 <div class="admin-page-head">
     <div>
         <h1 class="admin-title">الأطباء</h1>
-        <p class="admin-subtitle">كل الأطباء المسجلين على المنصة</p>
+        <p class="admin-subtitle">كل الأطباء المسجلين على المنصة (@Model.TotalCount)</p>
     </div>
 </div>
 
 <section class="admin-card">
     <div class="admin-toolbar">
-        <input type="search" class="form-control admin-search" placeholder="ابحث باسم الطبيب أو التخصص أو المدينة"
+        <input type="search" class="form-control admin-search" placeholder="ابحث بالاسم أو التخصص أو المدينة أو الهاتف"
                data-filter-table="#doctors-table" aria-label="بحث" />
     </div>
+
     <div class="table-responsive">
         <table class="table admin-table align-middle mb-0" id="doctors-table">
             <thead>
-                <tr><th>الطبيب</th><th>التخصص</th><th>المدينة</th><th>الهاتف</th><th>الحجوزات</th><th>الحالة</th></tr>
+                <tr><th>الطبيب</th><th>التخصص</th><th>المدينة</th><th>الهاتف</th><th>البريد الإلكتروني</th><th>التوثيق</th><th>الحالة</th><th>الإجراء</th></tr>
             </thead>
             <tbody>
-                @foreach (var d in Model)
+                @for (var i = 0; i < Model.Items.Count; i++)
                 {
+                    var d = Model.Items[i];
+                    var initial = string.IsNullOrWhiteSpace(d.FullName) ? "د" : d.FullName.Replace("د. ", "").Trim()[..1];
                     <tr>
-                        <td><strong>@d.Name</strong></td>
-                        <td>@d.Specialty</td>
-                        <td>@d.City</td>
-                        <td dir="ltr" class="text-end">@d.Phone</td>
-                        <td>@d.BookingsCount</td>
                         <td>
-                            @if (d.IsActive) { <span class="status status--ok">نشط</span> }
-                            else { <span class="status status--done">موقوف</span> }
+                            <span class="d-inline-flex align-items-center gap-2">
+                                <span class="avatar @tones[i % tones.Length]">@initial</span>
+                                <strong>@d.FullName</strong>
+                            </span>
+                        </td>
+                        <td>@(string.IsNullOrWhiteSpace(d.SpecializationName) ? "—" : d.SpecializationName)</td>
+                        <td>@(string.IsNullOrWhiteSpace(d.City) ? "—" : d.City)</td>
+                        <td dir="ltr" class="text-end">@d.PhoneNumber</td>
+                        <td dir="ltr" class="text-end">@(string.IsNullOrWhiteSpace(d.Email) ? "—" : d.Email)</td>
+                        <td>
+                            @if (d.IsVerified)
+                            {
+                                <span class="status status--ok"><i class="bi bi-patch-check"></i> موثّق</span>
+                            }
+                            else
+                            {
+
+                                <span class="status status--wait">غير موثّق</span>
+                            }
+                        </td>
+                        <td>
+                            @if (d.IsActive)
+                            {
+                                <span class="status status--ok">نشط</span>
+                            }
+                            else
+                            {
+
+                                <span class="status status--done">موقوف</span>
+                            }
+                        </td>
+                        <td>
+                            @if (d.IsActive)
+                            {
+                                <form asp-action="SetDoctorStatus" asp-route-id="@d.Id" asp-route-isActive="false" asp-route-page="@Model.Page" method="post"
+                                      data-confirm="سيتم إيقاف الدكتور @(d.FullName) ولن يتمكن من تسجيل الدخول."
+                                      data-confirm-title="إيقاف الطبيب"
+                                      data-confirm-ok="نعم، أوقفه"
+                                      data-confirm-tone="warning">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-slash-circle"></i> إيقاف</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="SetDoctorStatus" asp-route-id="@d.Id" asp-route-isActive="true" asp-route-page="@Model.Page" method="post">
+                                    <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-check-circle"></i> تفعيل</button>
+                                </form>
+                            }
                         </td>
                     </tr>
+                }
+                @if (!Model.Items.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">لا يوجد أطباء حالياً</td></tr>
                 }
             </tbody>
         </table>
     </div>
+
+    <partial name="_Pagination" model="Model" />
 </section>

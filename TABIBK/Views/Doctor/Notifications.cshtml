@@ -1,0 +1,36 @@
+@model List<TABIBK.Models.DoctorPanel.DoctorNotificationRow>
+@{
+    Layout = "_DoctorLayout";
+    ViewData["Title"] = "الإشعارات";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1 class="admin-title">الإشعارات</h1>
+        <p class="admin-subtitle">تنبيهات الحجوزات الجديدة والإلغاءات</p>
+    </div>
+    <form asp-action="MarkAllRead" method="post">
+        <button class="btn btn-outline-primary" type="submit">تعليم الكل كمقروء</button>
+    </form>
+</div>
+
+@if (TempData["Msg"] is string msg)
+{
+    <div class="alert alert-success" role="status">@msg</div>
+}
+
+<section class="admin-card">
+    <ul class="notif-list">
+        @foreach (var n in Model)
+        {
+            <li class="notif @(n.IsRead ? "" : "notif--unread")">
+                <i class="bi bi-calendar-plus"></i>
+                <div><div>@n.Message</div><small>@n.TimeAgo</small></div>
+            </li>
+        }
+        @if (!Model.Any())
+        {
+            <li class="text-center text-muted py-4">لا توجد إشعارات</li>
+        }
+    </ul>
+</section>

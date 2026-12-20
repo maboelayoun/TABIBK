@@ -1,8 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using TABIBK.Application.Interfaces;
 using TABIBK.Domain.Entities;
+using TABIBK.Domain.Enums;
 using TABIBK.Persistence.Context;
 
 namespace TABIBK.Persistence.Repositories
@@ -33,7 +35,14 @@ namespace TABIBK.Persistence.Repositories
             //return await _context.Users
             // .FirstOrDefaultAsync(x => x.Email == Email);
         }
-
+        public async Task<List<User>> GetByRoleAsync(UserRole role)
+        {
+            return await _context.Users
+                .AsNoTracking()
+                .Where(u => u.Role == role)          // لو الـ Role عندك string: u.Role == "Doctor"
+                .OrderBy(u => u.FullName)
+                .ToListAsync();
+        }
         public async Task SaveChangesAsync()
         {
             await _context.SaveChangesAsync();

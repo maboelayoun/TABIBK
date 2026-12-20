@@ -1,0 +1,116 @@
+@model TABIBK.Models.DoctorPanel.DoctorBookingsViewModel
+@using TABIBK.Models.DoctorPanel
+@{
+    Layout = "_DoctorLayout";
+    ViewData["Title"] = "الحجوزات";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1 class="admin-title">الحجوزات</h1>
+        <p class="admin-subtitle">حجوزات الموقع والمرضى اللي سجّلتهم بنفسك في العيادة</p>
+    </div>
+</div>
+
+@if (TempData["Msg"] is string msg)
+{
+    <div class="alert alert-success" role="status">@msg</div>
+}
+
+<div class="row g-4">
+    <div class="col-12 col-xl-8">
+        <section class="admin-card">
+            <div class="admin-toolbar">
+                <input type="search" class="form-control admin-search" placeholder="ابحث باسم المريض أو رقم الهاتف"
+                       data-filter-table="#bookings-table" aria-label="بحث" />
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table align-middle mb-0" id="bookings-table">
+                    <thead>
+                        <tr><th>المريض</th><th>العيادة</th><th>الموعد</th><th>المصدر</th><th>الحالة</th><th>الإجراء</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in Model.Items)
+                        {
+                            <tr>
+                                <td><strong>@b.PatientName</strong><div class="small text-muted" dir="ltr">@b.Phone</div></td>
+                                <td>@b.ClinicName</td>
+                                <td class="text-nowrap">@b.Date<div class="small text-muted">@b.Time</div></td>
+                                <td>
+                                    @if (b.Source == BookingSource.Website) { <span class="status status--web">من الموقع</span> }
+                                    else { <span class="status status--clinic">زيارة للعيادة</span> }
+                                </td>
+                                <td>
+                                    @switch (b.State)
+                                    {
+                                        case BookingState.Examined: <span class="status status--ok"><i class="bi bi-check2"></i> تم الكشف</span> break;
+                                        case BookingState.Cancelled: <span class="status status--done">ملغي</span> break;
+                                        default: <span class="status status--wait"><i class="bi bi-clock"></i> قادم</span> break;
+                                    }
+                                </td>
+                                <td>
+                                    @if (b.State == BookingState.Upcoming)
+                                    {
+                                        <div class="d-flex gap-2">
+                                            <form asp-action="MarkExamined" asp-route-id="@b.Id" method="post">
+                                                <button class="btn btn-success btn-sm" type="submit">تم الكشف</button>
+                                            </form>
+                                            <form asp-action="CancelBooking" asp-route-id="@b.Id" method="post">
+                                                <button class="btn btn-outline-danger btn-sm" type="submit">إلغاء</button>
+                                            </form>
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <section class="admin-card">
+            <header class="admin-card__head">
+                <span class="admin-card__icon tone-green"><i class="bi bi-plus-square"></i></span>
+                <div>
+                    <h2 class="admin-card__title">إضافة حجز</h2>
+                    <p class="admin-card__sub">مريض زار العيادة وتسجّله بنفسك</p>
+                </div>
+            </header>
+            <form asp-action="AddBooking" method="post" class="d-grid gap-3">
+                <div>
+                    <label asp-for="Form.PatientName" class="form-label">اسم المريض</label>
+                    <input asp-for="Form.PatientName" class="form-control" />
+                    <span asp-validation-for="Form.PatientName" class="text-danger small"></span>
+                </div>
+                <div>
+                    <label asp-for="Form.PhoneNumber" class="form-label">رقم الهاتف</label>
+                    <input asp-for="Form.PhoneNumber" class="form-control" dir="ltr" />
+                    <span asp-validation-for="Form.PhoneNumber" class="text-danger small"></span>
+                </div>
+                <div>
+                    <label asp-for="Form.ClinicId" class="form-label">العيادة</label>
+                    <select asp-for="Form.ClinicId" class="form-select"
+                            asp-items="@(new SelectList(Model.Clinics, "Id", "Name"))">
+                        <option value="0">اختر العيادة</option>
+                    </select>
+                    <span asp-validation-for="Form.ClinicId" class="text-danger small"></span>
+                </div>
+                <div class="row g-2">
+                    <div class="col-7">
+                        <label asp-for="Form.Date" class="form-label">التاريخ</label>
+                        <input asp-for="Form.Date" type="date" class="form-control" />
+                        <span asp-validation-for="Form.Date" class="text-danger small"></span>
+                    </div>
+                    <div class="col-5">
+                        <label asp-for="Form.Time" class="form-label">الوقت</label>
+                        <input asp-for="Form.Time" type="time" class="form-control" />
+                        <span asp-validation-for="Form.Time" class="text-danger small"></span>
+                    </div>
+                </div>
+                <button class="btn btn-primary" type="submit">تسجيل الحجز</button>
+            </form>
+        </section>
+    </div>
+</div>

@@ -1,9 +1,11 @@
 ﻿using MediatR;
+using Microsoft.AspNetCore.Http;
+
 
 public record CreateSpecializationCommand(
     string NameAr,
     string NameEn,
-     string? IconUrl
+    IFormFile IconUrl
 
 
 ) : IRequest<int>;

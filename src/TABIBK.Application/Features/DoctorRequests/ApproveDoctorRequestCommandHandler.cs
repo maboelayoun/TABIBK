@@ -3,6 +3,7 @@ using MediatR;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using TABIBK.Application.Common.Exceptions;
 using TABIBK.Application.Interfaces;
 using TABIBK.Domain.Entities;
 using TABIBK.Domain.Enums;
@@ -37,19 +38,19 @@ public class ApproveDoctorRequestCommandHandler
             await _doctorRequestRepository.GetByIdAsync(request.DoctorRequestId);
 
         if (doctorRequest == null)
-            throw new Exception("Doctor request not found.");
+            throw new BusinessException("Doctor request not found.");
 
         if (!doctorRequest.IsEmailVerified)
-            throw new Exception("Doctor email is not verified.");
+            throw new BusinessException("Doctor email is not verified.");
 
         if (doctorRequest.Status != DoctorRequestStatus.Pending)
-            throw new Exception("Doctor request has already been processed.");
+            throw new BusinessException("Doctor request has already been processed.");
 
         var existingUser =
             await _userRepository.GetByEmailAsync(doctorRequest.Email!);
 
-        if (existingUser != null)
-            throw new Exception("A user with this email already exists.");
+        //if (existingUser != null)
+        //    throw new BusinessException("A user with this email already exists.");
 
         // Generate Temporary Password
         var temporaryPassword =
@@ -62,6 +63,7 @@ public class ApproveDoctorRequestCommandHandler
             Email = doctorRequest.Email!,
             PhoneNumber = doctorRequest.PhoneNumber,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(temporaryPassword),
+            Role=UserRole.Doctor,
             IsVerified = true,
             IsActive=true
         };
@@ -77,7 +79,7 @@ public class ApproveDoctorRequestCommandHandler
             ProfessionalTitle = doctorRequest.ProfessionalTitle,
             YearsOfExperience = doctorRequest.YearsOfExperience,
             ProfileImage = doctorRequest.PersonalPhotoPath,
-
+            City=doctorRequest.City,
             // Default Values
             ConsultationFee = 0,
             Bio = null
