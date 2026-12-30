@@ -60,7 +60,8 @@ public class VerifyOtpCommandHandler
         {
             AccessToken = token,
             FullName = user.FullName,
-            ExpiresAt = DateTime.Now.AddHours(2)
+            ExpiresAt = DateTime.Now.AddHours(2),
+            Role = (int)user.Role
         };
 
     }

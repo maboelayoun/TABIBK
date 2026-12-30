@@ -86,3 +86,238 @@
 @media (min-width: 64rem) {
     .site-nav { gap: clamp(4.75rem, 7.8vw, 5.75rem); }
 }
+/* Patient Account Dropdown */
+
+.nav-user {
+    position: relative;
+}
+
+.nav-user-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.nav-user-chevron {
+    font-size: 20px;
+    transition: transform 0.2s ease;
+}
+
+.nav-user-toggle[aria-expanded="true"] .nav-user-chevron {
+    transform: rotate(180deg);
+}
+
+.nav-user-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    width: 260px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #e0e9ed;
+    border-radius: 16px;
+    box-shadow: 0 14px 35px rgba(15, 40, 60, 0.12);
+    z-index: 1000;
+}
+
+    .nav-user-dropdown[hidden] {
+        display: none !important;
+    }
+
+.nav-user-link {
+    display: block;
+    width: 100%;
+    padding: 13px 15px;
+    color: #11243a;
+    text-decoration: none;
+    text-align: right;
+    font-size: 14px;
+    font-weight: 700;
+    border: 0;
+    background: transparent;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+    .nav-user-link:hover {
+        background: #e8f7f4;
+        color: #006d66;
+    }
+
+.nav-user-divider {
+    height: 1px;
+    background: #e0e9ed;
+    margin: 8px 0;
+}
+
+.nav-user-logout {
+    color: #c62828;
+}
+
+    .nav-user-logout:hover {
+        background: #fff0f0;
+        color: #b71c1c;
+    }
+
+@media (max-width: 959px) {
+    .nav-user {
+        width: 100%;
+    }
+
+    .nav-user-toggle {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .nav-user-dropdown {
+        position: static;
+        width: 100%;
+        margin-top: 10px;
+        box-shadow: none;
+    }
+}
+.brand-logo {
+    width: 110px;
+    height: auto;
+    object-fit: contain;
+}
+/* Notifications Bell */
+
+.nav-notifications {
+    position: relative;
+}
+
+.nav-notifications-toggle {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #dce6e9;
+    border-radius: 12px;
+    background: white;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+    .nav-notifications-toggle:hover {
+        background: #e8f7f4;
+        border-color: #006d66;
+    }
+
+.nav-bell-icon {
+    font-size: 22px;
+}
+
+.nav-notifications-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 50px;
+    background: #d32f2f;
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .nav-notifications-count[hidden],
+    .nav-notifications-dropdown[hidden] {
+        display: none !important;
+    }
+
+.nav-notifications-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    width: 360px;
+    max-width: calc(100vw - 24px);
+    background: white;
+    border: 1px solid #e0e9ed;
+    border-radius: 16px;
+    box-shadow: 0 15px 40px rgba(15, 40, 60, 0.14);
+    z-index: 1100;
+    overflow: hidden;
+}
+
+.nav-notifications-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border-bottom: 1px solid #edf1f3;
+}
+
+    .nav-notifications-header strong {
+        color: #11243a;
+        font-size: 17px;
+    }
+
+    .nav-notifications-header a {
+        color: #006d66;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+.nav-notifications-list {
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.nav-notifications-empty {
+    text-align: center;
+    padding: 25px 15px;
+    color: #60717f;
+    font-size: 14px;
+}
+
+@media (max-width: 959px) {
+    .nav-notifications-dropdown {
+        position: fixed;
+        top: 75px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+    }
+}
+.notification-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 100%;
+    padding: 15px;
+    border: 0;
+    border-bottom: 1px solid #edf1f3;
+    background: white;
+    text-align: right;
+    cursor: pointer;
+}
+
+    .notification-item:hover {
+        background: #f4faf9;
+    }
+
+.notification-item--unread {
+    background: #e8f7f4;
+    border-right: 4px solid #00796f;
+}
+
+.notification-item strong {
+    color: #11243a;
+    font-size: 14px;
+}
+
+.notification-item span {
+    color: #60717f;
+    font-size: 13px;
+    line-height: 1.7;
+}

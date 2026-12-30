@@ -35,7 +35,13 @@ document.addEventListener("click", (event) => {
         return;
     }
 
-    const menuAction = navMenu.contains(event.target) && event.target.closest("a, button");
+    //const menuAction = navMenu.contains(event.target) && event.target.closest("a, button");
+    const menuAction =
+        navMenu.contains(event.target) &&
+        event.target.closest("a, button") &&
+        !event.target.closest("[data-user-toggle]") &&
+        !event.target.closest("[data-notifications-toggle]");
+
     if (!navbar.contains(event.target) || menuAction) {
         setMenuOpen(false);
     }
@@ -43,3 +49,70 @@ document.addEventListener("click", (event) => {
 
 desktopNavigation.addEventListener("change", updateNavigation);
 updateNavigation();
+// Patient account dropdown
+
+const userMenu = document.querySelector("[data-user-menu]");
+
+if (userMenu) {
+    const userToggle = userMenu.querySelector("[data-user-toggle]");
+    const userDropdown = userMenu.querySelector("[data-user-dropdown]");
+
+    function setUserMenuOpen(open) {
+        userDropdown.hidden = !open;
+        userToggle.setAttribute("aria-expanded", String(open));
+    }
+
+    userToggle.addEventListener("click", () => {
+        setUserMenuOpen(userDropdown.hidden);
+    });
+
+    document.addEventListener("click", (event) => {
+        if (!userMenu.contains(event.target)) {
+            setUserMenuOpen(false);
+        }
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !userDropdown.hidden) {
+            setUserMenuOpen(false);
+            userToggle.focus();
+        }
+    });
+}
+// Notifications dropdown
+
+const notificationsMenu =
+    document.querySelector("[data-notifications]");
+
+if (notificationsMenu) {
+
+    const toggle = notificationsMenu.querySelector(
+        "[data-notifications-toggle]");
+
+    const dropdown = notificationsMenu.querySelector(
+        "[data-notifications-dropdown]");
+
+    toggle.addEventListener("click", () => {
+        const isOpen = !dropdown.hidden;
+
+        dropdown.hidden = isOpen;
+
+        toggle.setAttribute(
+            "aria-expanded",
+            String(!isOpen));
+    });
+
+    document.addEventListener("click", (event) => {
+        if (!notificationsMenu.contains(event.target)) {
+            dropdown.hidden = true;
+            toggle.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            dropdown.hidden = true;
+            toggle.setAttribute("aria-expanded", "false");
+        }
+    });
+}

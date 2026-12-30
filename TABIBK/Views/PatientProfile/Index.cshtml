@@ -1,0 +1,96 @@
+﻿@model TABIBK.Models.Patient.PatientProfileViewModel
+
+@{
+    ViewData["Title"] = "الملف الشخصي";
+}
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/patient-profile.css"
+          asp-append-version="true" />
+}
+<section class="patient-profile-page" dir="rtl">
+
+    <div class="container">
+
+        <div class="patient-profile-header">
+            <h1>الملف الشخصي</h1>
+            <p>يمكنك تحديث بيانات حسابك الشخصية.</p>
+        </div>
+
+        <div class="patient-profile-card">
+
+            <form asp-controller="PatientProfile"
+                  asp-action="Index"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger"></div>
+
+                <div class="profile-field">
+                    <label asp-for="FullName">الاسم بالكامل</label>
+                    <input asp-for="FullName"
+                           class="profile-input" />
+                    <span asp-validation-for="FullName"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="profile-field">
+                    <label asp-for="PhoneNumber">رقم الهاتف</label>
+                    <input asp-for="PhoneNumber"
+                           class="profile-input"
+                           readonly />
+                    <small>لتغيير رقم الهاتف، يلزم التحقق من الرقم الجديد.</small>
+                </div>
+
+                <div class="profile-field">
+                    <label asp-for="Email">البريد الإلكتروني</label>
+                    <input asp-for="Email"
+                           type="email"
+                           class="profile-input" />
+                    <span asp-validation-for="Email"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="profile-field">
+                    <label asp-for="DateOfBirth">تاريخ الميلاد</label>
+                    <input asp-for="DateOfBirth"
+                           type="date"
+                           class="profile-input" />
+                </div>
+
+                <div class="profile-field">
+                    <label asp-for="Gender">النوع</label>
+                    <select asp-for="Gender"
+                            class="profile-input">
+
+                        <option value="">اختر النوع</option>
+                        <option value="Male">ذكر</option>
+                        <option value="Female">أنثى</option>
+
+                    </select>
+                </div>
+
+                <div class="profile-actions">
+
+                    <button type="submit"
+                            class="profile-btn profile-btn-primary">
+                        حفظ التعديلات
+                    </button>
+
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="profile-btn profile-btn-secondary">
+                        إلغاء
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>

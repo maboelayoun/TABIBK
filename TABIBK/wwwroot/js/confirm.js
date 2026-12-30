@@ -91,11 +91,13 @@
             title:   src.getAttribute('data-confirm-title'),
             okText:  src.getAttribute('data-confirm-ok'),
             tone:    src.getAttribute('data-confirm-tone')
-        }).then(function (ok) {
-            if (!ok) return;
-            form.__tbConfirmed = true;
-            if (form.requestSubmit) form.requestSubmit(e.submitter || undefined);
-            else form.submit();
-        });
+        })
+    .then(function (ok) {
+        if (!ok) return;
+
+        form.__tbConfirmed = true;
+
+        HTMLFormElement.prototype.submit.call(form);
+    });
     }, true);
 })();

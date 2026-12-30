@@ -1,0 +1,40 @@
+/* TABIBK patient booking selection */
+.bc-page { direction:rtl; background:#f2f7f9; color:#11243a; min-height:70vh; padding:32px 0 60px; }
+.bc-container { max-width:850px; }
+.bc-heading { margin-bottom:22px; }
+.bc-heading h1 { font-size:clamp(1.7rem,3vw,2.4rem); font-weight:800; margin:16px 0 6px; }
+.bc-heading p,.bc-hint { color:#627482; line-height:1.7; }
+.bc-back { color:#006d66; text-decoration:none; font-weight:700; }
+.bc-card { background:white; border:1px solid #d5e0e4; border-radius:20px; padding:26px; margin-bottom:18px; box-shadow:0 5px 20px rgba(17,36,58,.045); }
+.bc-card h2 { font-size:1.35rem; font-weight:800; margin:0 0 20px; }
+.bc-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.bc-summary-grid>div { background:#eef8f7; border-radius:12px; padding:16px; }
+.bc-summary-grid span { display:block; color:#627482; margin-bottom:6px; }
+.bc-summary-grid strong { display:block; font-size:1.05rem; }
+.bc-hint { font-size:.9rem; margin:14px 0 0; }
+.bc-options { display:grid; gap:12px; }
+.bc-option { display:flex; align-items:center; gap:15px; padding:17px; border:1px solid #d5e0e4; border-radius:14px; cursor:pointer; transition:.2s; }
+.bc-option:has(input:checked) { background:#e4f5f1; border-color:#006d66; box-shadow:0 0 0 1px #006d66 inset; }
+.bc-option input { accent-color:#006d66; width:20px; height:20px; flex-shrink:0; }
+.bc-option-content { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; width:100%; }
+.bc-option-content strong { font-size:1.05rem; }
+.bc-tag { background:#d1f1e8; color:#006d66; padding:4px 12px; border-radius:30px; font-size:.85rem; font-weight:700; }
+.bc-tag--muted { background:#edf2f5; color:#526875; }
+.bc-add,.bc-primary,.bc-cancel { display:flex; justify-content:center; align-items:center; gap:8px; width:100%; border-radius:12px; min-height:48px; font-weight:800; margin-top:16px; cursor:pointer; }
+.bc-add { background:white; border:1px solid #006d66; color:#006d66; }
+.bc-add:hover { background:#e4f5f1; }
+.bc-primary { background:#006d66; color:white; border:1px solid #006d66; }
+.bc-primary:hover:not(:disabled) { background:#00564f; }
+.bc-primary:disabled { opacity:.55; cursor:not-allowed; }
+.bc-cancel { border:0; background:transparent; color:#006d66; }
+.bc-dialog { width:min(94vw,510px); max-height:90vh; border:1px solid #d5e0e4; border-radius:20px; padding:24px; color:#11243a; background:#fff; }
+.bc-dialog::backdrop { background:rgba(17,36,58,.55); }
+.bc-dialog-header { display:flex; align-items:center; justify-content:space-between; gap:12px; direction:rtl; }
+.bc-dialog-header h2 { margin:0; font-weight:800; font-size:1.45rem; }
+.bc-close { border:0; background:#f2f7f9; border-radius:50%; width:38px; height:38px; font-size:1.6rem; cursor:pointer; }
+.bc-fields { display:grid; gap:14px; margin-top:18px; }
+.bc-fields label { display:grid; gap:7px; font-weight:700; }
+.bc-fields input,.bc-fields select { width:100%; min-height:46px; padding:10px 12px; border:1px solid #cddce1; border-radius:10px; background:white; color:#11243a; }
+.bc-fields input:focus,.bc-fields select:focus { outline:2px solid #006d66; outline-offset:1px; }
+.bc-required { color:#b42318; }
+@media(max-width:600px) { .bc-page { padding:20px 0 40px; } .bc-card { padding:17px; border-radius:16px; } .bc-summary-grid { grid-template-columns:1fr; } .bc-dialog { padding:18px; } }

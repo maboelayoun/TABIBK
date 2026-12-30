@@ -9,11 +9,14 @@
   <ItemGroup>
     <Folder Include="Controllers\Extensions\" />
     <Folder Include="Models\DoctorPanel\" />
-    <Folder Include="Models\Common\" />
     <Folder Include="Models\DoctorRequests\" />
     <Folder Include="Views\Doctor\" />
     <Folder Include="Views\DoctorRequests\" />
     <Folder Include="wwwroot\uploads\specializations\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\src\TABIBK.Domain\TABIBK.Domain.csproj" />
   </ItemGroup>
 
 </Project>

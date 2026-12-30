@@ -81,7 +81,7 @@
                                     <div class="d-flex gap-2">
 
                                         @* زرار التعديل يفتح النافذة ويملأها ببيانات الصف *@
-                                        <button type="button" class="btn btn-sm btn-warning"
+                                        <button type="button" class=" btn-action btn-action--edit"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#editSpecialtyModal"
                                                 data-id="@s.Id"
@@ -91,14 +91,16 @@
                                             <i class="bi bi-pencil-square"></i> تعديل
                                         </button>
 
-                                        <form asp-action="DeleteSpecialty" asp-route-id="@s.Id" asp-route-page="@Model.Page" method="post"
+                                      @*   <form asp-action="DeleteSpecialty" asp-route-id="@s.Id" asp-route-page="@Model.Page" method="post"
                                               data-confirm="هل أنت متأكد من حذف التخصص «@(s.NameAr)»؟ لا يمكن التراجع عن هذا الإجراء."
                                               data-confirm-title="حذف التخصص"
                                               data-confirm-ok="نعم، احذف">
                                             <button type="submit" class="btn btn-sm btn-danger">
                                                 <i class="bi bi-trash"></i> حذف
                                             </button>
-                                        </form>
+                                        </form> *@
+                                        <delete-form action="DeleteSpecialty" method="post"
+                                                     route-id="@s.Id" name="@s.NameAr" entity="التخصص" />
                                     </div>
                                 </td>
                             </tr>

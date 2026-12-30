@@ -1,4 +1,5 @@
 @model TABIBK.Models.DoctorPanel.DoctorClinicsViewModel
+
 @{
     Layout = "_DoctorLayout";
     ViewData["Title"] = "عياداتي";
@@ -7,84 +8,762 @@
 <div class="admin-page-head">
     <div>
         <h1 class="admin-title">عياداتي</h1>
-        <p class="admin-subtitle">أضف عياداتك ومواعيد عملها وسعر الكشف</p>
+        <p class="admin-subtitle">أضف عياداتك وحدد موقعها وسعر الكشف وعدد المرضى في الساعة</p>
     </div>
 </div>
 
-@if (TempData["Msg"] is string msg)
+@if (TempData["Success"] is string success)
 {
-    <div class="alert alert-success" role="status">@msg</div>
+    <div class="alert alert-success" role="alert">@success</div>
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
 }
 
 <div class="row g-4">
+
+    <!-- قائمة العيادات -->
     <div class="col-12 col-xl-7">
         <div class="d-grid gap-3">
+
+            @if (!Model.Clinics.Any())
+            {
+                <section class="admin-card text-center py-5">
+                    <i class="bi bi-hospital fs-1 text-muted"></i>
+                    <h3 class="mt-3">لا توجد عيادات حتى الآن</h3>
+                    <p class="text-muted">أضف أول عيادة لبدء إعداد مواعيد العمل</p>
+                </section>
+            }
+
             @foreach (var c in Model.Clinics)
             {
                 <section class="admin-card">
                     <header class="admin-card__head mb-2">
-                        <span class="admin-card__icon tone-violet"><i class="bi bi-hospital"></i></span>
+                        <span class="admin-card__icon tone-violet">
+                            <i class="bi bi-hospital"></i>
+                        </span>
+
                         <div class="flex-grow-1">
                             <h2 class="admin-card__title">@c.Name</h2>
-                            <p class="admin-card__sub">@c.City — @c.Address</p>
+                            <p class="admin-card__sub">@c.Address</p>
                         </div>
-                        <span class="status status--ok">@c.Fee.ToString("0.##") د.ك</span>
+
+                        <span class="status @(c.IsActive ? "status--ok" : "status--done")">
+                            @(c.IsActive ? "نشطة" : "متوقفة")
+                        </span>
                     </header>
+
                     <div class="clinic-meta">
-                        <span><i class="bi bi-clock"></i> @c.Hours</span>
-                        <span dir="ltr"><i class="bi bi-telephone"></i> @c.Phone</span>
+                        <span>
+                            <i class="bi bi-cash"></i>
+                            @c.ConsultationFee.ToString("0.##") د.ك
+                        </span>
+                        <span>
+                            <i class="bi bi-people"></i>
+                            @c.PatientsPerHour مرضى / ساعة
+                        </span>
+                        <span dir="ltr">
+                            <i class="bi bi-telephone"></i>
+                            @c.PhoneNumber
+                        </span>
+                    </div>
+
+                    <div class="clinic-actions">
+                        <a asp-controller="Doctor"
+                           asp-action="ClinicSchedule"
+                           asp-route-id="@c.Id"
+                           class="btn-action btn-action--schedule">
+                            <i class="bi bi-calendar-week"></i> إدارة المواعيد
+                        </a>
+
+                        <button type="button"
+                                class="btn-action btn-action--edit"
+                                onclick="openEditClinic(@c.Id)">
+                            <i class="bi bi-pencil-square"></i> تعديل
+                        </button>
+
+                        <delete-form action="Delete"
+                                     controller="Doctor"
+                                     method="post"
+                                     route-id="@c.Id"
+                                     name="@c.Name"
+                                     entity="العيادة" />
                     </div>
                 </section>
             }
         </div>
     </div>
 
+    <!-- إضافة عيادة -->
     <div class="col-12 col-xl-5">
         <section class="admin-card">
             <header class="admin-card__head">
-                <span class="admin-card__icon tone-green"><i class="bi bi-plus-square"></i></span>
+                <span class="admin-card__icon tone-green">
+                    <i class="bi bi-plus-square"></i>
+                </span>
                 <h2 class="admin-card__title">إضافة عيادة</h2>
             </header>
-            <form asp-action="AddClinic" method="post" class="d-grid gap-3">
+
+            <form asp-controller="Doctor"
+                  asp-action="AddClinic"
+                  method="post"
+                  class="d-grid gap-3">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
                 <div>
                     <label asp-for="Form.Name" class="form-label">اسم العيادة</label>
-                    <input asp-for="Form.Name" class="form-control" />
+                    <input asp-for="Form.Name"
+                           class="form-control"
+                           placeholder="مثال: عيادة الشفاء" />
                     <span asp-validation-for="Form.Name" class="text-danger small"></span>
                 </div>
+
+                <!-- المحافظة والمركز والقرية -->
                 <div class="row g-2">
-                    <div class="col-6">
-                        <label asp-for="Form.City" class="form-label">المدينة</label>
-                        <input asp-for="Form.City" class="form-control" />
-                        <span asp-validation-for="Form.City" class="text-danger small"></span>
+
+                    <div class="col-md-4">
+                        <label asp-for="Form.GovernorateId" class="form-label">
+                            المحافظة *
+                        </label>
+                        <select asp-for="Form.GovernorateId"
+                                id="GovernorateId"
+                                class="form-select"
+                                required>
+                            <option value="">اختر المحافظة</option>
+                        </select>
+                        <span asp-validation-for="Form.GovernorateId"
+                              class="text-danger small"></span>
                     </div>
-                    <div class="col-6">
-                        <label asp-for="Form.Phone" class="form-label">هاتف العيادة</label>
-                        <input asp-for="Form.Phone" class="form-control" dir="ltr" />
-                        <span asp-validation-for="Form.Phone" class="text-danger small"></span>
+
+                    <div class="col-md-4">
+                        <label asp-for="Form.CenterId" class="form-label">المركز</label>
+                        <select asp-for="Form.CenterId"
+                                id="CenterId"
+                                class="form-select"
+                                disabled>
+                            <option value="">اختر المركز (اختياري)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Form.VillageId" class="form-label">القرية</label>
+                        <select asp-for="Form.VillageId"
+                                id="VillageId"
+                                class="form-select"
+                                disabled>
+                            <option value="">اختر القرية (اختياري)</option>
+                        </select>
                     </div>
                 </div>
+
                 <div>
-                    <label asp-for="Form.Address" class="form-label">العنوان</label>
-                    <input asp-for="Form.Address" class="form-control" />
+                    <label asp-for="Form.Address" class="form-label">العنوان بالتفصيل</label>
+                    <input asp-for="Form.Address"
+                           class="form-control"
+                           placeholder="الشارع، المبنى، الدور" />
                     <span asp-validation-for="Form.Address" class="text-danger small"></span>
                 </div>
+
+                <div>
+                    <label asp-for="Form.PhoneNumber" class="form-label">هاتف العيادة</label>
+                    <input asp-for="Form.PhoneNumber"
+                           type="tel"
+                           dir="ltr"
+                           class="form-control"
+                           placeholder="965XXXXXXXX" />
+                    <span asp-validation-for="Form.PhoneNumber" class="text-danger small"></span>
+                </div>
+
                 <div class="row g-2">
-                    <div class="col-4">
-                        <label asp-for="Form.OpensAt" class="form-label">من</label>
-                        <input asp-for="Form.OpensAt" type="time" class="form-control" />
+                    <div class="col-6">
+                        <label asp-for="Form.ConsultationFee" class="form-label">
+                            سعر الكشف (د.ك)
+                        </label>
+                        <input asp-for="Form.ConsultationFee"
+                               type="number"
+                               min="0"
+                               step="0.001"
+                               class="form-control" />
+                        <span asp-validation-for="Form.ConsultationFee"
+                              class="text-danger small"></span>
                     </div>
-                    <div class="col-4">
-                        <label asp-for="Form.ClosesAt" class="form-label">إلى</label>
-                        <input asp-for="Form.ClosesAt" type="time" class="form-control" />
-                    </div>
-                    <div class="col-4">
-                        <label asp-for="Form.Fee" class="form-label">سعر الكشف</label>
-                        <input asp-for="Form.Fee" type="number" step="0.5" min="0" class="form-control" />
-                        <span asp-validation-for="Form.Fee" class="text-danger small"></span>
+
+                    <div class="col-6">
+                        <label asp-for="Form.PatientsPerHour" class="form-label">
+                            المرضى في الساعة
+                        </label>
+                        <select asp-for="Form.PatientsPerHour" class="form-select">
+                            @for (int i = 1; i <= 6; i++)
+                            {
+                                <option value="@i">@i مريض</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Form.PatientsPerHour"
+                              class="text-danger small"></span>
                     </div>
                 </div>
-                <button class="btn btn-primary" type="submit">إضافة العيادة</button>
+
+                <!-- خريطة الإضافة -->
+                <div>
+                    <label class="form-label">موقع العيادة (اختياري)</label>
+
+                    <div class="input-group mb-2">
+                        <input type="text"
+                               id="locationSearch"
+                               class="form-control"
+                               placeholder="ابحث عن المحافظة أو المنطقة أو الشارع" />
+                        <button type="button"
+                                class="btn btn-primary"
+                                id="searchLocationBtn">
+                            بحث
+                        </button>
+                    </div>
+
+                    <div id="clinicMap" class="clinic-map"></div>
+
+                    <input type="hidden" id="Latitude" name="Form.Latitude" />
+                    <input type="hidden" id="Longitude" name="Form.Longitude" />
+
+                    <small class="text-muted">
+                        ابحث عن موقع العيادة أو اضغط على الخريطة لتحديده.
+                    </small>
+                </div>
+
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-plus-circle"></i> إضافة العيادة
+                </button>
             </form>
         </section>
     </div>
 </div>
+
+<!-- نافذة تعديل العيادة -->
+<div class="modal fade"
+     id="editClinicModal"
+     tabindex="-1"
+     aria-labelledby="editClinicTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <form asp-controller="Doctor"
+              asp-action="EditClinic"
+              method="post"
+              class="modal-content">
+
+            @Html.AntiForgeryToken()
+
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="editClinicTitle">تعديل العيادة</h2>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="إغلاق"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" name="Id" id="edit-id" />
+
+                <div class="row g-3">
+
+                    <div class="col-12">
+                        <label for="edit-name" class="form-label">اسم العيادة</label>
+                        <input id="edit-name" name="Name" class="form-control" required />
+                    </div>
+
+                    <!-- موقع العيادة الإداري -->
+                    <div class="col-md-4">
+                        <label for="edit-governorate" class="form-label">
+                            المحافظة *
+                        </label>
+                        <select id="edit-governorate"
+                                name="GovernorateId"
+                                class="form-select"
+                                required>
+                            <option value="">اختر المحافظة</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="edit-center" class="form-label">المركز</label>
+                        <select id="edit-center"
+                                name="CenterId"
+                                class="form-select"
+                                disabled>
+                            <option value="">اختر المركز (اختياري)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="edit-village" class="form-label">القرية</label>
+                        <select id="edit-village"
+                                name="VillageId"
+                                class="form-select"
+                                disabled>
+                            <option value="">اختر القرية (اختياري)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="edit-address" class="form-label">العنوان بالتفصيل</label>
+                        <input id="edit-address"
+                               name="Address"
+                               class="form-control"
+                               required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="edit-phone" class="form-label">هاتف العيادة</label>
+                        <input id="edit-phone"
+                               name="PhoneNumber"
+                               type="tel"
+                               dir="ltr"
+                               class="form-control"
+                               required />
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <label for="edit-fee" class="form-label">سعر الكشف (د.ك)</label>
+                        <input id="edit-fee"
+                               name="ConsultationFee"
+                               type="number"
+                               min="0"
+                               step="0.001"
+                               class="form-control"
+                               required />
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <label for="edit-perhour" class="form-label">
+                            المرضى في الساعة
+                        </label>
+                        <select id="edit-perhour"
+                                name="PatientsPerHour"
+                                class="form-select">
+                            @for (int i = 1; i <= 6; i++)
+                            {
+                                <option value="@i">@i مريض</option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- خريطة التعديل -->
+                    <div class="col-12">
+                        <label class="form-label">موقع العيادة (اختياري)</label>
+
+                        <div class="input-group mb-2">
+                            <input type="text"
+                                   id="edit-locationSearch"
+                                   class="form-control"
+                                   placeholder="ابحث عن المحافظة أو المنطقة أو الشارع" />
+                            <button type="button"
+                                    class="btn btn-primary"
+                                    id="edit-searchBtn">
+                                بحث
+                            </button>
+                        </div>
+
+                        <div id="editClinicMap" class="clinic-map"></div>
+                        <input type="hidden" id="edit-latitude" name="Latitude" />
+                        <input type="hidden" id="edit-longitude" name="Longitude" />
+                    </div>
+
+                    <!-- حالة العيادة -->
+                    <div class="col-12">
+                        <div class="form-check form-switch clinic-status-check">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   role="switch"
+                                   id="edit-isactive"
+                                   name="IsActive"
+                                   value="true" />
+                            <input type="hidden" name="IsActive" value="false" />
+
+                            <label class="form-check-label" for="edit-isactive">
+                                العيادة نشطة
+                                <span class="d-block small text-muted">
+                                    لو أوقفتها لن يتمكن المرضى من الحجز فيها
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal">
+                    إلغاء
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    حفظ التعديلات
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+
+            const locationUrls = {
+                governorates: '@Url.Action("GetGovernorates", "Doctor")',
+                centers: '@Url.Action("GetCenters", "Doctor")',
+                villages: '@Url.Action("GetVillages", "Doctor")'
+            };
+
+            const DEFAULT_CENTER = [30.0444, 31.2357];
+            const DEFAULT_ZOOM = 7;
+
+            function notify(type, message) {
+                if (typeof showToast === 'function') {
+                    showToast(type, message);
+                } else {
+                    console.error(message);
+                    alert(message);
+                }
+            }
+
+            // تحميل بيانات المواقع من MVC
+            async function getLocations(url, params = {}) {
+                const query = new URLSearchParams(params).toString();
+                const response = await fetch(url + (query ? '?' + query : ''), {
+                    credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+
+                const data = await response.json();
+                if (!Array.isArray(data)) {
+                    throw new Error('Invalid locations response');
+                }
+
+                return data;
+            }
+
+            function fillDropdown(select, items, placeholder) {
+                select.replaceChildren(new Option(placeholder, ''));
+
+                items.forEach(item => {
+                    select.add(new Option(item.name, item.id));
+                });
+            }
+
+            function resetDropdown(select, placeholder) {
+                fillDropdown(select, [], placeholder);
+                select.disabled = true;
+            }
+
+            async function loadGovernorates(select) {
+                const items = await getLocations(locationUrls.governorates);
+                fillDropdown(select, items, 'اختر المحافظة');
+                select.disabled = false;
+            }
+
+            async function loadCenters(select, governorateId) {
+                resetDropdown(select, 'اختر المركز (اختياري)');
+
+                if (!governorateId) return;
+
+                const items = await getLocations(locationUrls.centers, {
+                    governorateId: governorateId
+                });
+
+                fillDropdown(select, items, 'اختر المركز (اختياري)');
+                select.disabled = false;
+            }
+
+            async function loadVillages(select, centerId) {
+                resetDropdown(select, 'اختر القرية (اختياري)');
+
+                if (!centerId) return;
+
+                const items = await getLocations(locationUrls.villages, {
+                    centerId: centerId
+                });
+
+                fillDropdown(select, items, 'اختر القرية (اختياري)');
+                select.disabled = false;
+            }
+
+            function setupLocationDropdowns(governorateId, centerId, villageId) {
+                const governorate = document.getElementById(governorateId);
+                const center = document.getElementById(centerId);
+                const village = document.getElementById(villageId);
+
+                let governorateVersion = 0;
+                let centerVersion = 0;
+
+                governorate.addEventListener('change', async function () {
+                    const version = ++governorateVersion;
+                    ++centerVersion;
+
+                    resetDropdown(center, 'اختر المركز (اختياري)');
+                    resetDropdown(village, 'اختر القرية (اختياري)');
+
+                    if (!governorate.value) return;
+
+                    try {
+                        const items = await getLocations(locationUrls.centers, {
+                            governorateId: governorate.value
+                        });
+
+                        if (version !== governorateVersion) return;
+
+                        fillDropdown(center, items, 'اختر المركز (اختياري)');
+                        center.disabled = false;
+                    } catch (error) {
+                        console.error(error);
+                        notify('error', 'تعذر تحميل المراكز');
+                    }
+                });
+
+                center.addEventListener('change', async function () {
+                    const version = ++centerVersion;
+
+                    resetDropdown(village, 'اختر القرية (اختياري)');
+
+                    if (!center.value) return;
+
+                    try {
+                        const items = await getLocations(locationUrls.villages, {
+                            centerId: center.value
+                        });
+
+                        if (version !== centerVersion) return;
+
+                        fillDropdown(village, items, 'اختر القرية (اختياري)');
+                        village.disabled = false;
+                    } catch (error) {
+                        console.error(error);
+                        notify('error', 'تعذر تحميل القرى');
+                    }
+                });
+            }
+
+            setupLocationDropdowns('GovernorateId', 'CenterId', 'VillageId');
+            setupLocationDropdowns('edit-governorate', 'edit-center', 'edit-village');
+
+            // تحميل المحافظات عند فتح الصفحة
+            try {
+                await Promise.all([
+                    loadGovernorates(document.getElementById('GovernorateId')),
+                    loadGovernorates(document.getElementById('edit-governorate'))
+                ]);
+            } catch (error) {
+                console.error(error);
+                notify('error', 'تعذر تحميل المحافظات');
+            }
+
+            // منتقي الموقع على الخريطة
+            function createLocationPicker(cfg) {
+                const map = L.map(cfg.mapId).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(map);
+
+                let marker = null;
+                const latEl = document.getElementById(cfg.latId);
+                const lngEl = document.getElementById(cfg.lngId);
+                const searchEl = document.getElementById(cfg.searchId);
+
+                function setLocation(lat, lng, zoom) {
+                    latEl.value = lat;
+                    lngEl.value = lng;
+
+                    if (marker) marker.setLatLng([lat, lng]);
+                    else marker = L.marker([lat, lng]).addTo(map);
+
+                    if (zoom) map.setView([lat, lng], zoom);
+                }
+
+                function clearLocation() {
+                    latEl.value = '';
+                    lngEl.value = '';
+
+                    if (marker) {
+                        map.removeLayer(marker);
+                        marker = null;
+                    }
+
+                    map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+                }
+
+                map.on('click', function (e) {
+                    setLocation(e.latlng.lat, e.latlng.lng);
+                });
+
+                async function search() {
+                    const text = searchEl.value.trim();
+
+                    if (!text) {
+                        notify('warning', 'من فضلك أدخل اسم المنطقة');
+                        return;
+                    }
+
+                    try {
+                        const url = 'https://nominatim.openstreetmap.org/search?' +
+                            new URLSearchParams({
+                                q: text,
+                                format: 'json',
+                                limit: '5',
+                                countrycodes: 'eg'
+                            });
+
+                        const response = await fetch(url);
+                        if (!response.ok) throw new Error('Search failed');
+
+                        const data = await response.json();
+
+                        if (data.length === 0) {
+                            notify('warning', 'لم يتم العثور على الموقع');
+                            return;
+                        }
+
+                        setLocation(
+                            parseFloat(data[0].lat),
+                            parseFloat(data[0].lon),
+                            16
+                        );
+                    } catch (error) {
+                        console.error(error);
+                        notify('error', 'حدث خطأ أثناء البحث عن الموقع');
+                    }
+                }
+
+                document.getElementById(cfg.searchBtnId)
+                    .addEventListener('click', search);
+
+                searchEl.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        search();
+                    }
+                });
+
+                return {
+                    map,
+                    setLocation,
+                    clearLocation
+                };
+            }
+
+            // خريطة إضافة العيادة
+            createLocationPicker({
+                mapId: 'clinicMap',
+                latId: 'Latitude',
+                lngId: 'Longitude',
+                searchId: 'locationSearch',
+                searchBtnId: 'searchLocationBtn'
+            });
+
+            // نافذة التعديل
+            const modalEl = document.getElementById('editClinicModal');
+            const editModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+            let editPicker = null;
+            let pendingLocation = null;
+
+            function val(id, value) {
+                document.getElementById(id).value =
+                    value === null || value === undefined ? '' : value;
+            }
+
+            window.openEditClinic = async function (id) {
+                try {
+                    const res = await fetch(
+                        '@Url.Action("ClinicDetails", "Doctor")?id=' +
+                        encodeURIComponent(id),
+                        {
+                            headers: { 'Accept': 'application/json' },
+                            credentials: 'same-origin'
+                        }
+                    );
+
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+
+                    const c = await res.json();
+
+                    val('edit-id', c.id);
+                    val('edit-name', c.name);
+                    val('edit-address', c.address);
+                    val('edit-phone', c.phoneNumber);
+                    val('edit-fee', c.consultationFee);
+                    val('edit-perhour', c.patientsPerHour);
+
+                    document.getElementById('edit-isactive').checked = !!c.isActive;
+
+                    // تحميل الموقع الإداري المحفوظ
+                    await loadGovernorates(
+                        document.getElementById('edit-governorate')
+                    );
+                    val('edit-governorate', c.governorateId);
+
+                    await loadCenters(
+                        document.getElementById('edit-center'),
+                        c.governorateId
+                    );
+                    val('edit-center', c.centerId);
+
+                    await loadVillages(
+                        document.getElementById('edit-village'),
+                        c.centerId
+                    );
+                    val('edit-village', c.villageId);
+
+                    pendingLocation =
+                        c.latitude != null && c.longitude != null
+                            ? [c.latitude, c.longitude]
+                            : null;
+
+                    editModal.show();
+                } catch (error) {
+                    console.error(error);
+                    notify('error', 'تعذر تحميل بيانات العيادة');
+                }
+            };
+
+            // تجهيز خريطة التعديل بعد ظهور النافذة
+            modalEl.addEventListener('shown.bs.modal', function () {
+                if (!editPicker) {
+                    editPicker = createLocationPicker({
+                        mapId: 'editClinicMap',
+                        latId: 'edit-latitude',
+                        lngId: 'edit-longitude',
+                        searchId: 'edit-locationSearch',
+                        searchBtnId: 'edit-searchBtn'
+                    });
+                }
+
+                editPicker.map.invalidateSize();
+
+                if (pendingLocation) {
+                    editPicker.setLocation(
+                        pendingLocation[0],
+                        pendingLocation[1],
+                        16
+                    );
+                } else {
+                    editPicker.clearLocation();
+                }
+            });
+        });
+    </script>
+}

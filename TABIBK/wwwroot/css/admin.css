@@ -1032,3 +1032,213 @@
         transition: none;
     }
 }
+/* ---------- نافذة تعديل العيادة ---------- */
+.clinic-map {
+    height: 220px;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--a-border);
+    z-index: 0;
+}
+
+.clinic-status-check {
+    padding: .85rem 3rem .85rem 1rem;
+    border: 1px solid var(--a-border);
+    border-radius: 12px;
+    background: var(--a-bg);
+}
+
+    .clinic-status-check .form-check-input {
+        margin-inline-start: -2rem;
+        cursor: pointer;
+    }
+
+        .clinic-status-check .form-check-input:checked {
+            background-color: var(--a-primary);
+            border-color: var(--a-primary);
+        }
+/* ---------- أزرار إجراءات العيادة ---------- */
+.clinic-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--a-border);
+}
+
+    .clinic-actions form {
+        margin: 0;
+    }
+
+.btn-action {
+    --tone: #1b6fb5;
+    --tone-soft: #e6f1fb;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .45rem .9rem;
+    border: 1px solid var(--tone);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--tone);
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .15s, color .15s, box-shadow .15s;
+}
+
+    .btn-action i {
+        font-size: 1rem;
+    }
+
+    .btn-action:hover {
+        background: var(--tone-soft);
+        color: var(--tone);
+    }
+
+    .btn-action:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 .2rem rgba(13, 138, 122, .25);
+    }
+
+.btn-action--schedule {
+    --tone: #1b6fb5;
+    --tone-soft: #e6f1fb;
+}
+/* أزرق */
+.btn-action--edit {
+    --tone: #b7791f;
+    --tone-soft: #fdf3dc;
+}
+/* كهرماني */
+.btn-action--delete {
+    --tone: #d9453a;
+    --tone-soft: #fde4e2;
+}
+/* أحمر */
+/* ---------- إضافة مواعيد العيادة ---------- */
+.day-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    position: relative;
+}
+
+.day-chip__input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.day-chip {
+    padding: .4rem .95rem;
+    border: 1px solid var(--a-border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--a-ink);
+    font-size: .9rem;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color .15s, border-color .15s, color .15s;
+}
+
+    .day-chip:hover {
+        background: var(--a-bg);
+    }
+
+.day-chip__input:checked + .day-chip {
+    background: var(--a-primary-soft);
+    border-color: var(--a-primary);
+    color: var(--a-primary-dark);
+    font-weight: 700;
+}
+
+.day-chip__input:focus-visible + .day-chip {
+    box-shadow: 0 0 0 .2rem rgba(13, 138, 122, .3);
+}
+
+.link-btn {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: #1b6fb5;
+    font: inherit;
+    font-size: .85rem;
+    cursor: pointer;
+}
+
+    .link-btn:hover {
+        text-decoration: underline;
+    }
+
+.schedule-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .5rem;
+    margin-top: 1rem;
+}
+
+.schedule-meta__item {
+    background: var(--a-bg);
+    border-radius: 10px;
+    padding: .55rem .75rem;
+}
+
+.schedule-meta__label {
+    display: block;
+    color: var(--a-muted);
+    font-size: .8rem;
+}
+
+.schedule-meta__value {
+    font-weight: 700;
+}
+
+.period-day {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .65rem 0;
+    border-bottom: 1px solid var(--a-border);
+}
+
+    .period-day:last-child {
+        border-bottom: 0;
+    }
+
+.period-day__name {
+    width: 64px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.period-day__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.period-chip {
+    background: var(--a-primary-soft);
+    color: var(--a-primary-dark);
+    border-radius: 8px;
+    padding: .15rem .6rem;
+    font-size: .88rem;
+    font-weight: 600;
+}
+
+.period-day__off {
+    color: var(--a-muted);
+    font-size: .9rem;
+}
+
+@media (max-width: 575.98px) {
+    .schedule-meta {
+        grid-template-columns: 1fr;
+    }
+}

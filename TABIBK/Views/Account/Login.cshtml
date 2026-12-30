@@ -29,7 +29,9 @@
 
                 @* يعرض أخطاء السيرفر مثل: رقم الهاتف أو كلمة المرور غير صحيحة *@
                 <div asp-validation-summary="ModelOnly" class="account-field__error" role="alert"></div>
-
+                <input type="hidden"
+                       name="returnUrl"
+                       value="@ViewData["ReturnUrl"]" />
                 <!-- رقم الهاتف -->
                 <div class="account-field">
                     <label asp-for="PhoneNumber">رقم الهاتف</label>
@@ -77,7 +79,7 @@
 
             <p class="account-switch">
                 ليس لديك حساب؟
-                <a asp-controller="Account" asp-action="Register" class="account-link">إنشاء حساب مريض</a>
+                <a asp-controller="Account" asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="account-link">إنشاء حساب مريض</a>
             </p>
 
             <partial name="_JoinAsDoctor" />

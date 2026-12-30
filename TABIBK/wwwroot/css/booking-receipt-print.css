@@ -1,0 +1,35 @@
+/* TABIBK: print only the confirmed booking receipt from Success.cshtml */
+@media print {
+    @page { size: A4 portrait; margin: 14mm; }
+    html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+    body * { visibility: hidden !important; }
+    .bs-ticket, .bs-ticket * { visibility: visible !important; }
+    .bs-ticket {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 12mm !important;
+        background: #fff !important;
+        border: 1px solid #cbd5dc !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        color: #11243a !important;
+    }
+    .bs-ticket-header { border-bottom: 1px dashed #9baab2 !important; }
+    .bs-ticket-row, .bs-expected, .bs-doctor-info, .bs-clinic-fee { break-inside: avoid; page-break-inside: avoid; }
+    .bs-queue { border: 1px solid #99cfc4 !important; background: #f0f8f5 !important; }
+    .bs-ref, .bs-note, .bs-specialty { background: #f2f7f9 !important; }
+    .bs-queue, .bs-ref, .bs-note, .bs-specialty {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+    .bs-actions { display: none !important; }
+    a[href]::after { content: none !important; }
+}

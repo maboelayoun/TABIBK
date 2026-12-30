@@ -43,6 +43,9 @@ namespace TABIBK.Persistence.Migrations
                     b.Property<string>("Gender")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsAccountOwner")
+                        .HasColumnType("bit");
+
                     b.Property<string>("MobileNumber")
                         .HasColumnType("nvarchar(max)");
 
@@ -88,6 +91,9 @@ namespace TABIBK.Persistence.Migrations
                     b.Property<int>("PatientId")
                         .HasColumnType("int");
 
+                    b.Property<int>("QueueNumber")
+                        .HasColumnType("int");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -105,10 +111,16 @@ namespace TABIBK.Persistence.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.HasIndex("TimeSlotId")
-                        .IsUnique();
+                    b.HasIndex("TimeSlotId");
 
-                    b.ToTable("Appointments");
+                    b.HasIndex("TimeSlotId", "QueueNumber")
+                        .IsUnique()
+                        .HasFilter("[QueueNumber] IS NOT NULL AND [Status] <> 3");
+
+                    b.ToTable("Appointments", t =>
+                        {
+                            t.HasCheckConstraint("CK_Appointments_QueueNumber", "[QueueNumber] IS NULL OR [QueueNumber] > 0");
+                        });
                 });
 
             modelBuilder.Entity("TABIBK.Domain.Entities.Clinic", b =>
@@ -124,40 +136,140 @@ namespace TABIBK.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<string>("City")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<decimal>("ConsultationFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("DistrictId")
+                        .HasColumnType("int");
+
                     b.Property<int>("DoctorId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Governorate")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("GovernorateId")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
+
+                    b.Property<decimal?>("Latitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)");
+
+                    b.Property<decimal?>("Longitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int>("PatientsPerHour")
+                        .HasColumnType("int");
+
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("VillageId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DistrictId");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("GovernorateId");
+
+                    b.HasIndex("VillageId");
+
+                    b.ToTable("Clinics", t =>
+                        {
+                            t.HasCheckConstraint("CK_Clinics_ConsultationFee", "[ConsultationFee] >= 0");
+
+                            t.HasCheckConstraint("CK_Clinics_Latitude", "[Latitude] IS NULL OR [Latitude] BETWEEN -90 AND 90");
+
+                            t.HasCheckConstraint("CK_Clinics_Longitude", "[Longitude] IS NULL OR [Longitude] BETWEEN -180 AND 180");
+
+                            t.HasCheckConstraint("CK_Clinics_PatientsPerHour", "[PatientsPerHour] BETWEEN 1 AND 6");
+                        });
+                });
+
+            modelBuilder.Entity("TABIBK.Domain.Entities.ClinicWorkingPeriod", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClinicId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time");
 
                     b.Property<DateTime?>("UpdatedDate")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DoctorId");
+                    b.HasIndex("ClinicId", "DayOfWeek");
 
-                    b.ToTable("Clinics");
+                    b.ToTable("ClinicWorkingPeriods", (string)null);
+                });
+
+            modelBuilder.Entity("TABIBK.Domain.Entities.District", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("GovernorateId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GovernorateId", "NameAr")
+                        .IsUnique();
+
+                    b.ToTable("Districts", (string)null);
                 });
 
             modelBuilder.Entity("TABIBK.Domain.Entities.Doctor", b =>
@@ -324,7 +436,7 @@ namespace TABIBK.Persistence.Migrations
                     b.ToTable("DoctorSchedules");
                 });
 
-            modelBuilder.Entity("TABIBK.Domain.Entities.Notification", b =>
+            modelBuilder.Entity("TABIBK.Domain.Entities.Governorate", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -335,16 +447,59 @@ namespace TABIBK.Persistence.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NameAr")
+                        .IsUnique();
+
+                    b.ToTable("Governorates", (string)null);
+                });
+
+            modelBuilder.Entity("TABIBK.Domain.Entities.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ActorUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AppointmentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<bool>("IsRead")
-                        .HasColumnType("bit");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("Message")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("UpdatedDate")
                         .HasColumnType("datetime2");
@@ -354,7 +509,11 @@ namespace TABIBK.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("AppointmentId");
+
+                    b.HasIndex("UserId", "IsRead", "Id");
 
                     b.ToTable("Notifications");
                 });
@@ -515,6 +674,36 @@ namespace TABIBK.Persistence.Migrations
                     b.ToTable("UserOtps");
                 });
 
+            modelBuilder.Entity("TABIBK.Domain.Entities.Village", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DistrictId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DistrictId", "NameAr")
+                        .IsUnique();
+
+                    b.ToTable("Villages", (string)null);
+                });
+
             modelBuilder.Entity("Patient", b =>
                 {
                     b.HasOne("TABIBK.Domain.Entities.User", "User")
@@ -563,13 +752,57 @@ namespace TABIBK.Persistence.Migrations
 
             modelBuilder.Entity("TABIBK.Domain.Entities.Clinic", b =>
                 {
+                    b.HasOne("TABIBK.Domain.Entities.District", "District")
+                        .WithMany()
+                        .HasForeignKey("DistrictId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("TABIBK.Domain.Entities.Doctor", "Doctor")
                         .WithMany()
                         .HasForeignKey("DoctorId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("TABIBK.Domain.Entities.Governorate", "Governorate")
+                        .WithMany()
+                        .HasForeignKey("GovernorateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TABIBK.Domain.Entities.Village", "Village")
+                        .WithMany()
+                        .HasForeignKey("VillageId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("District");
+
                     b.Navigation("Doctor");
+
+                    b.Navigation("Governorate");
+
+                    b.Navigation("Village");
+                });
+
+            modelBuilder.Entity("TABIBK.Domain.Entities.ClinicWorkingPeriod", b =>
+                {
+                    b.HasOne("TABIBK.Domain.Entities.Clinic", "Clinic")
+                        .WithMany("WorkingPeriods")
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Clinic");
+                });
+
+            modelBuilder.Entity("TABIBK.Domain.Entities.District", b =>
+                {
+                    b.HasOne("TABIBK.Domain.Entities.Governorate", "Governorate")
+                        .WithMany("Districts")
+                        .HasForeignKey("GovernorateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Governorate");
                 });
 
             modelBuilder.Entity("TABIBK.Domain.Entities.Doctor", b =>
@@ -623,11 +856,25 @@ namespace TABIBK.Persistence.Migrations
 
             modelBuilder.Entity("TABIBK.Domain.Entities.Notification", b =>
                 {
+                    b.HasOne("TABIBK.Domain.Entities.User", "ActorUser")
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("TABIBK.Domain.Entities.Appointment", "Appointment")
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("TABIBK.Domain.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.Navigation("ActorUser");
+
+                    b.Navigation("Appointment");
 
                     b.Navigation("User");
                 });
@@ -660,6 +907,32 @@ namespace TABIBK.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TABIBK.Domain.Entities.Village", b =>
+                {
+                    b.HasOne("TABIBK.Domain.Entities.District", "District")
+                        .WithMany("Villages")
+                        .HasForeignKey("DistrictId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("District");
+                });
+
+            modelBuilder.Entity("TABIBK.Domain.Entities.Clinic", b =>
+                {
+                    b.Navigation("WorkingPeriods");
+                });
+
+            modelBuilder.Entity("TABIBK.Domain.Entities.District", b =>
+                {
+                    b.Navigation("Villages");
+                });
+
+            modelBuilder.Entity("TABIBK.Domain.Entities.Governorate", b =>
+                {
+                    b.Navigation("Districts");
                 });
 
             modelBuilder.Entity("TABIBK.Domain.Entities.Specialization", b =>

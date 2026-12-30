@@ -25,6 +25,8 @@ namespace TABIBK.Application.Features.Doctors
                 FullName = d.User.FullName,
                 PhoneNumber = d.User.PhoneNumber,
                 Email = d.User.Email,
+                ConsultationFee = d.ConsultationFee,
+                ImageUrl = d.ProfileImage,
                 SpecializationName = d.Specialization?.NameAr,
                 City = d.City,
                 IsActive = d.User.IsActive,

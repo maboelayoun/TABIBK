@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
+using Serilog;
 using System.IO;
+using System.Security.Claims;
 using System.Text;
 using TABIBK.API.Middleware;
 using TABIBK.Application;
@@ -19,7 +21,15 @@ b.Services.AddInfrastructure(b.Configuration);
 b.Services.AddControllers();
 b.Services.AddEndpointsApiExplorer();
 b.Services.AddSwaggerGen();
+#region logs
+b.Host.UseSerilog((context, services, configuration) =>
+{
+    configuration
+        .ReadFrom.Configuration(context.Configuration)
+        .ReadFrom.Services(services);
+});
 
+#endregion
 #region jwtSettings
 var jwtSettings =
     b.Configuration
@@ -53,12 +63,17 @@ b.Services
                 IssuerSigningKey =
                     new SymmetricSecurityKey(
                         Encoding.UTF8.GetBytes(
-                            secretKey!))
+                            secretKey!)),
+                NameClaimType = ClaimTypes.Name,
+                RoleClaimType = ClaimTypes.Role
             };
     });
 #endregion 
 
 var app =b.Build();
+app.UseSerilogRequestLogging();
+
+app.UseMiddleware<GlobalExceptionHandler>();
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider
@@ -78,7 +93,7 @@ if (app.Environment.IsDevelopment())
 }
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseMiddleware<ExceptionMiddleware>();
+//app.UseMiddleware<ExceptionMiddleware>();
 app.UseStaticFiles();
 app.MapControllers();
 app.Run();

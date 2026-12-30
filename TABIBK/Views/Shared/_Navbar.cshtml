@@ -1,8 +1,27 @@
+@using System.Security.Claims
+
 @{
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var action = ViewContext.RouteData.Values["action"] as string;
+
+    var isHome = controller == "Home" && action == "Index";
+    var featuredSearch = DoctorSearchLocation.Featured;
+
+    var isPatient =
+        User.Identity?.IsAuthenticated == true &&
+        User.IsInRole("Patient");
+
+    var fullName = User.FindFirst(ClaimTypes.Name)?.Value ?? "";
+
+    var firstName = fullName
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .FirstOrDefault() ?? "بك";
+}
+@* @{
     var controller = ViewContext.RouteData.Values["controller"] as string;
     var isHome = controller == "Home" && ViewContext.RouteData.Values["action"] as string == "Index";
     var featuredSearch = DoctorSearchLocation.Featured;
-}
+} *@
 <header class="site-header">
     <nav class="site-nav container" aria-label="التنقل الرئيسي" data-navbar>
         <partial name="_Brand" />
@@ -13,16 +32,142 @@
         <div id="site-navigation" class="nav-menu" data-nav-menu>
             <ul class="nav-links">
                 <li><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" aria-current="@(isHome ? "page" : null)">الرئيسية</a></li>
-                <li><a class="nav-link" asp-area="" asp-controller="Search" asp-action="Index"
+               @*  <li><a class="nav-link" asp-area="" asp-controller="Search" asp-action="Index"
                        asp-route-specialty="@featuredSearch.Specialty" asp-route-governorate="@featuredSearch.Governorate"
-                       asp-route-city="@featuredSearch.City" aria-current="@(controller == "Search" ? "page" : null)">ابحث عن طبيب</a></li>
+                       asp-route-city="@featuredSearch.City" aria-current="@(controller == "Search" ? "page" : null)">ابحث عن طبيب</a></li> *@
+                <li>
+                    <a class="nav-link"
+                       asp-controller="Home"
+                       asp-action="Index"
+                       asp-fragment="doctor-search">
+                        ابحث عن طبيب
+                    </a>
+                </li>
                 <li><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="specialties">التخصصات</a></li>
                 <li><button class="nav-link" type="button" aria-haspopup="dialog" data-dialog-open="help-dialog">كيف نساعدك</button></li>
             </ul>
-            <a class="nav-account button button--outline" asp-controller="Account" asp-action="Login">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="nav-notifications" data-notifications>
+                    @Html.AntiForgeryToken()
+
+                    <button type="button"
+                            class="nav-notifications-toggle"
+                            aria-label="الإشعارات"
+                            aria-expanded="false"
+                            aria-controls="notifications-dropdown"
+                            data-notifications-toggle>
+
+                        <span class="nav-bell-icon" aria-hidden="true">🔔</span>
+
+                        <span class="nav-notifications-count"
+                              data-notifications-count
+                              hidden>
+                            0
+                        </span>
+
+                    </button>
+
+                    <div id="notifications-dropdown"
+                         class="nav-notifications-dropdown"
+                         data-notifications-dropdown
+                         hidden>
+
+                        <div class="nav-notifications-header">
+                            <strong>الإشعارات</strong>
+
+                            <a asp-controller="Notifications"
+                               asp-action="Index">
+                                عرض الكل
+                            </a>
+                        </div>
+
+                        <div class="nav-notifications-list"
+                             data-notifications-list>
+
+                            <p class="nav-notifications-empty">
+                                لا توجد إشعارات جديدة
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+           @*  <a class="nav-account button button--outline" asp-controller="Account" asp-action="Login">
                 <partial name="_Icon" model='"user"' />
                 دخول / تسجيل
-            </a>
+            </a> *@
+            @if (isPatient)
+            {
+                <div class="nav-user" data-user-menu>
+
+                    <button type="button"
+                            class="nav-account button button--outline nav-user-toggle"
+                            aria-expanded="false"
+                            aria-controls="patient-user-dropdown"
+                            aria-haspopup="true"
+                            data-user-toggle>
+
+                        <partial name="_Icon" model='"user"' />
+
+                        <span>أهلًا، @firstName</span>
+
+                        <span class="nav-user-chevron" aria-hidden="true">⌄</span>
+                    </button>
+
+                    <div id="patient-user-dropdown"
+                         class="nav-user-dropdown"
+                         data-user-dropdown
+                         hidden>
+
+                        <a class="nav-user-link"
+                           asp-controller="Booking"
+                           asp-action="MyBookings">
+                            حجوزاتي
+                        </a>
+
+                        <a class="nav-user-link"
+                           asp-controller="PatientProfile"
+                           asp-action="Index">
+                            تعديل البيانات الشخصية
+                        </a>
+
+                        <a class="nav-user-link"
+                           asp-controller="Account"
+                           asp-action="ChangePassword">
+                            تغيير كلمة المرور
+                        </a>
+
+                        <div class="nav-user-divider"></div>
+
+                        <form asp-controller="Account"
+                              asp-action="Logout"
+                              method="post">
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="nav-user-link nav-user-logout">
+                                تسجيل الخروج
+                            </button>
+                        </form>
+
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <a class="nav-account button button--outline"
+                   asp-controller="Account"
+                   asp-action="Login">
+
+                    <partial name="_Icon" model='"user"' />
+                    دخول / تسجيل
+
+                </a>
+            }
         </div>
     </nav>
 </header>

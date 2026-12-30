@@ -1,0 +1,134 @@
+﻿@model TABIBK.Models.Patient.BookingReviewViewModel
+
+@{
+    ViewData["Title"] = "مراجعة الحجز";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/booking-continue.css"
+          asp-append-version="true" />
+}
+
+<main class="bc-page" dir="rtl">
+
+    <div class="container bc-container">
+
+        <header class="bc-heading">
+            <h1>مراجعة الحجز</h1>
+            <p>راجع بياناتك قبل تأكيد الموعد</p>
+        </header>
+
+        <section class="bc-card">
+
+            <h2>ملخص الحجز</h2>
+
+            <div class="bc-summary-grid">
+
+                <div>
+                    <span>الطبيب</span>
+                    <strong>@Model.DoctorName</strong>
+                </div>
+
+                <div>
+                    <span>العيادة</span>
+                    <strong>@Model.ClinicName</strong>
+                </div>
+
+                <div>
+                    <span>المريض</span>
+                    <strong>@Model.PatientName</strong>
+                </div>
+
+                <div>
+                    <span>تاريخ الكشف</span>
+                    <strong>@Model.Date.ToString("yyyy-MM-dd")</strong>
+                </div>
+
+                <div>
+                    <span>فترة الكشف</span>
+                    <strong>
+                        من @Model.StartTime.ToString("HH:mm")
+                        إلى @Model.EndTime.ToString("HH:mm")
+                    </strong>
+                </div>
+
+                <div>
+                    <span>سعر الكشف</span>
+                    <strong>
+                        @Model.ConsultationFee.ToString("0.##") د.ك
+                    </strong>
+                </div>
+
+            </div>
+
+            <p class="bc-hint">
+                رقم الدور والوقت المتوقع للدخول هيظهروا
+                بعد تأكيد الحجز بنجاح.
+            </p>
+
+            <a asp-controller="PatientDoctor"
+               asp-action="Details"
+               asp-route-id="@Model.DoctorId"
+               asp-route-clinicId="@Model.ClinicId"
+               class="bc-add">
+                تعديل الموعد
+            </a>
+
+        </section>
+
+        <section class="bc-card">
+
+            <h2>تأكيد الحجز</h2>
+
+            <p class="bc-hint">
+                سيتم التحقق من توافر الفترة مرة أخرى
+                قبل تسجيل الحجز النهائي.
+            </p>
+
+            <form asp-controller="Booking"
+                  asp-action="Confirm"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="DoctorId"
+                       value="@Model.DoctorId" />
+
+                <input type="hidden"
+                       name="ClinicId"
+                       value="@Model.ClinicId" />
+
+                <input type="hidden"
+                       name="Date"
+                       value="@Model.Date.ToString("yyyy-MM-dd")" />
+
+                <input type="hidden"
+                       name="StartTime"
+                       value="@Model.StartTime.ToString("HH:mm:ss")" />
+
+                <input type="hidden"
+                       name="EndTime"
+                       value="@Model.EndTime.ToString("HH:mm:ss")" />
+
+                <input type="hidden"
+                       name="PatientId"
+                       value="@Model.PatientId" />
+
+                <input type="hidden"
+                       name="BookForSelf"
+                       value="@(Model.PatientSelection == "self" ? "true" : "false")" />
+
+                <button type="submit"
+                        class="bc-primary">
+                    تأكيد الحجز
+                </button>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</main>

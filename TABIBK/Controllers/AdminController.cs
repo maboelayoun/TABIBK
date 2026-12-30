@@ -15,7 +15,7 @@ using TABIBK.Models.DoctorRequests;
 
 namespace TABIBK.Controllers;
 
-[Authorize]   // لاحقاً: [Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin")]
 public class AdminController : Controller
 {
     private readonly IWebHostEnvironment _environment;
@@ -29,6 +29,7 @@ public class AdminController : Controller
         _httpClient = httpClientFactory.CreateClient("Api");
     }
     // ===== لوحة التحكم =====
+   
     public async Task< IActionResult> Index()
     {
         var doctors = await GetDoctors();

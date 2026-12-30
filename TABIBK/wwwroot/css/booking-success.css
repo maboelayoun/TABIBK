@@ -1,0 +1,453 @@
+/* TABIBK success receipt: responsive mobile-first visual matching approved mockup */
+.bs-page {
+    background: #eef9fa;
+    padding: 25px 15px 45px;
+    min-height: auto;
+}
+
+    .bs-page * {
+        box-sizing: border-box
+    }
+
+.bs-container {
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.bs-hero {
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.bs-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 10px;
+    background: #00796f;
+    color: #ffffff;
+    border-radius: 50%;
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 0 0 8px #d9f5ee;
+}
+
+
+.bs-hero h1 {
+    font-size: 28px;
+    margin: 0 0 5px;
+}
+
+.bs-hero p {
+    font-size: 13px;
+    margin: 0;
+}
+
+.bs-ticket {
+    background: white;
+    border: 1px solid #e0e9ed;
+    border-radius: 16px;
+    padding: 22px 26px;
+    box-shadow: 0 8px 25px rgba(15, 40, 60, 0.06);
+}
+.bs-ticket-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #e0e9ed;
+}
+
+    .bs-ticket-header h2 {
+        font-size: clamp(1.5rem,3vw,2.1rem);
+        font-weight: 900;
+        margin: 0
+    }
+
+.bs-ref {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 16px;
+    background: #def2f0;
+    border-radius: 40px;
+    font-size: 1rem;
+    font-weight: 700;
+    white-space: nowrap
+}
+
+.bs-ticket-row,
+.bs-expected {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    font-size: 0.9rem;
+}
+
+    .bs-ticket-row strong,
+    .bs-expected strong {
+        font-weight: 800;
+        text-align: left;
+        font-size: 0.9rem;
+    }
+
+.bs-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800
+}
+
+.bs-icon {
+    color: #007a70;
+    font-size: 1.6rem;
+    line-height: 1
+}
+
+
+
+    .bs-queue span {
+        display: block;
+        font-size: 1.6rem;
+        font-weight: 900
+    }
+
+.bs-queue {
+    text-align: center;
+    padding: 14px;
+    margin: 12px 0;
+    border-radius: 12px;
+    background: #e1f6ef;
+    color: #006d66;
+}
+
+    .bs-queue strong {
+        display: block;
+        font-size: 42px;
+        line-height: 1.2;
+        margin-top: 5px;
+    }
+.bs-expected {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+}
+
+    .bs-expected strong {
+        color: #006d66
+    }
+
+.bs-note {
+    background: #eaf7f5;
+    color: #526875;
+    border-radius: 13px;
+    padding: 14px 18px;
+    margin: 10px 0 0;
+    font-size: 1rem;
+    text-align: center
+}
+
+.bs-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 15px auto 0;
+    width: 100%;
+}
+
+.bs-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 9px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.bs-btn-primary {
+    background: #006d66;
+    border: 2px solid #006d66;
+    color: white
+}
+
+    .bs-btn-primary:hover {
+        background: #005750;
+        color: white
+    }
+
+.bs-btn-secondary {
+    background: white;
+    border: 2px solid #006d66;
+    color: #006d66
+}
+
+    .bs-btn-secondary:hover {
+        background: #e8f7f4;
+        color: #005750
+    }
+
+.bs-btn span {
+    font-size: 1.5rem
+}
+
+@media(max-width:600px) {
+    .bs-page {
+        padding: 26px 12px 45px
+    }
+
+    .bs-check {
+        width: 92px;
+        height: 92px;
+        border-width: 13px;
+        font-size: 54px
+    }
+
+    .bs-ticket {
+        padding: 22px 18px;
+        border-radius: 20px
+    }
+
+    .bs-ticket-header {
+        align-items: flex-start;
+        flex-direction: column
+    }
+
+    .bs-ticket-row, .bs-expected {
+        font-size: 1rem;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px
+    }
+
+        .bs-ticket-row strong, .bs-expected strong {
+            text-align: right
+        }
+
+    .bs-queue span {
+        font-size: 1.35rem
+    }
+
+    .bs-btn {
+        min-height: 55px;
+        font-size: 1.1rem
+    }
+}
+
+@media print {
+    .bs-page {
+        background: white;
+        padding: 0
+    }
+
+    .bs-ticket {
+        box-shadow: none
+    }
+
+    .bs-actions {
+        display: none
+    }
+
+    header:not(.bs-hero), footer, nav {
+        display: none !important
+    }
+}
+/* Doctor and Clinic Receipt Details */
+
+.bs-doctor-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e0e9ed;
+}
+
+.bs-doctor-photo {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.bs-doctor-info h3 {
+    font-size: 17px;
+    margin: 0 0 4px;
+}
+
+.bs-specialty {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 30px;
+    background: #def2f0;
+    color: #006d66;
+    font-weight: 700;
+}
+
+.bs-doctor-info h4 {
+    font-size: 14px;
+    margin: 7px 0 3px;
+}
+
+.bs-doctor-info p {
+    font-size: 12px;
+    margin: 2px 0;
+}
+
+
+.bs-clinic-fee {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e0e9ed;
+}
+
+    .bs-clinic-fee strong {
+        color: #006d66;
+        font-size: 22px;
+        font-weight: 800;
+    }
+
+@media (max-width: 600px) {
+    .bs-doctor-info {
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .bs-doctor-photo {
+        width: 75px;
+        height: 75px;
+    }
+
+    .bs-doctor-info h3 {
+        font-size: 18px;
+    }
+    .bs-actions {
+        flex-direction: column;
+    }
+
+    .bs-btn {
+        width: 100%;
+        flex: none;
+    }
+}
+.bs-receipt-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 0 0 12px;
+    margin-bottom: 10px;
+    border-bottom: 1px dashed #d5e0e4;
+    text-align: center;
+}
+
+
+.bs-receipt-logo {
+    width: 75px;
+    height: auto;
+    object-fit: contain;
+}
+
+
+.bs-receipt-brand h2 {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0;
+}
+
+@media print {
+    .bs-receipt-logo {
+        width: 95px;
+    }
+}
+.bs-patient-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    background: #e8f7f4;
+    border-radius: 9px;
+}
+
+    .bs-patient-info span {
+        color: #60717f;
+        font-size: 14px;
+    }
+
+    .bs-patient-info strong {
+        color: #006d66;
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+.bs-booking-status {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-weight: 800;
+    margin: 15px 0;
+}
+
+.bs-status-pending {
+    background: #fff1d6;
+    color: #a85b00;
+}
+
+.bs-status-confirmed {
+    background: #d9f5e8;
+    color: #087b56;
+}
+
+.bs-status-cancelled {
+    background: #fde8e8;
+    color: #b42318;
+}
+
+.bs-status-completed {
+    background: #e4efff;
+    color: #175cd3;
+}
+
+.bs-status-noshow {
+    background: #edf0f3;
+    color: #475467;
+}
+
+.bs-status-unknown {
+    background: #f2f4f7;
+    color: #667085;
+}
+
+.bs-cancelled-warning {
+    padding: 14px;
+    background: #fff0f0;
+    border: 1px solid #f5b5b5;
+    border-radius: 10px;
+    color: #b42318;
+    font-weight: 800;
+    text-align: center;
+}
+.bs-doctor-details {
+    flex: 1;
+    min-width: 0;
+}

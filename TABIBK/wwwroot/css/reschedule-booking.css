@@ -1,0 +1,129 @@
+﻿.reschedule-page {
+    background: #f2fafb;
+    min-height: 75vh;
+    padding: 35px 0 60px;
+}
+
+.reschedule-header {
+    margin-bottom: 22px;
+}
+
+    .reschedule-header h1 {
+        color: #11243a;
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .reschedule-header p {
+        color: #60717f;
+        font-size: 14px;
+    }
+
+.reschedule-card {
+    max-width: 760px;
+    margin: auto;
+    background: #fff;
+    border: 1px solid #e0e9ed;
+    border-radius: 18px;
+    padding: 26px;
+    box-shadow: 0 8px 25px rgba(15, 40, 60, 0.05);
+}
+
+.reschedule-current {
+    padding: 18px;
+    margin-bottom: 24px;
+    background: #eaf7f5;
+    border-radius: 12px;
+}
+
+    .reschedule-current h2 {
+        color: #006d66;
+        font-size: 19px;
+        margin-bottom: 14px;
+    }
+
+    .reschedule-current p {
+        margin: 7px 0;
+        color: #11243a;
+        font-size: 14px;
+    }
+
+.reschedule-field {
+    margin-bottom: 22px;
+}
+
+    .reschedule-field label {
+        display: block;
+        margin-bottom: 9px;
+        font-weight: 700;
+        color: #11243a;
+    }
+
+    .reschedule-field input[type="date"] {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #dce6e9;
+        border-radius: 10px;
+        background: #fff;
+        color: #11243a;
+    }
+
+.reschedule-slots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.reschedule-slot {
+    padding: 14px 10px;
+    background: white;
+    border: 1px solid #dce6e9;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #11243a;
+    cursor: pointer;
+}
+
+    .reschedule-slot:hover:not(:disabled) {
+        border-color: #00796f;
+        background: #e8f7f4;
+    }
+
+    .reschedule-slot.selected {
+        background: #00796f;
+        color: white;
+        border-color: #00796f;
+    }
+
+    .reschedule-slot:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        background: #f2f4f7;
+    }
+
+.reschedule-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+    .reschedule-actions .booking-btn {
+        flex: 1;
+        text-align: center;
+    }
+
+@media (max-width: 600px) {
+    .reschedule-card {
+        padding: 18px;
+    }
+
+    .reschedule-slots {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .reschedule-actions {
+        flex-direction: column;
+    }
+}

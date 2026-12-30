@@ -1,0 +1,126 @@
+﻿@model TABIBK.Models.Bookings.RescheduleBookingViewModel
+
+@{
+    ViewData["Title"] = "تعديل موعد الحجز";
+}
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/my-bookings.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/reschedule-booking.css"
+          asp-append-version="true" />
+}
+<section class="reschedule-page" dir="rtl">
+
+    <div class="container">
+
+        <div class="reschedule-header">
+            <h1>تعديل موعد الحجز</h1>
+            <p>اختر موعدًا جديدًا يناسبك من المواعيد المتاحة.</p>
+        </div>
+
+        <div class="reschedule-card">
+
+            <div class="reschedule-current">
+
+                <h2>الحجز الحالي</h2>
+
+                <p><strong>المريض:</strong> @Model.PatientName</p>
+
+                <p><strong>الدكتور:</strong> @Model.DoctorName</p>
+
+                <p><strong>العيادة:</strong> @Model.ClinicName</p>
+
+                <p>
+                    <strong>الموعد الحالي:</strong>
+                    @Model.CurrentDate.ToString("yyyy-MM-dd")
+                    من @Model.CurrentStartTime.ToString("HH:mm")
+                    إلى @Model.CurrentEndTime.ToString("HH:mm")
+                </p>
+
+            </div>
+
+            <form asp-controller="Booking"
+                  asp-action="Reschedule"
+                  method="post"
+                  data-confirm="هل أنت متأكد من تعديل موعد الحجز؟"
+                  data-confirm-title="تأكيد تعديل الموعد"
+                  data-confirm-ok="نعم، تعديل الموعد">
+
+                @Html.AntiForgeryToken()
+                <input type="hidden"
+                       id="currentDate"
+                       value="@Model.CurrentDate.ToString("yyyy-MM-dd")" />
+
+                <input type="hidden"
+                       id="currentStartTime"
+                       value="@Model.CurrentStartTime.ToString("HH:mm:ss")" />
+                <input asp-for="AppointmentId" type="hidden" />
+                <input asp-for="ClinicId" type="hidden" />
+                <input asp-for="Page" type="hidden" />
+                <input asp-for="PageSize" type="hidden" />
+
+                <div class="reschedule-field">
+
+                    <label asp-for="NewDate">التاريخ الجديد</label>
+
+                    <input asp-for="NewDate"
+                           type="date"
+                           class="form-control"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           id="newDate" />
+
+                </div>
+
+                <div class="reschedule-field">
+
+                    <label>الفترات المتاحة</label>
+
+                    <div id="availableSlots"
+                         class="reschedule-slots">
+
+                        <p>اختر التاريخ لعرض المواعيد المتاحة.</p>
+
+                    </div>
+
+                </div>
+
+                <input asp-for="NewStartTime"
+                       type="hidden"
+                       id="newStartTime" />
+
+                <input asp-for="NewEndTime"
+                       type="hidden"
+                       id="newEndTime" />
+
+                <div class="reschedule-actions">
+
+                    <button type="submit"
+                            class="booking-btn booking-btn-primary"
+                            id="confirmReschedule"
+                            disabled>
+                        تأكيد تعديل الموعد
+                    </button>
+
+                    <a asp-action="MyBookings"
+                       asp-route-page="@Model.Page"
+                       asp-route-pageSize="@Model.PageSize"
+                       class="booking-btn booking-btn-outline">
+                        رجوع للحجوزات
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+@section Scripts {
+    <script src="~/js/reschedule-booking.js"
+            asp-append-version="true"></script>
+}

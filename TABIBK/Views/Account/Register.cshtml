@@ -28,7 +28,9 @@
             }
             <form class="account-form" asp-controller="Account" asp-action="Register" method="post">
                 <div asp-validation-summary="ModelOnly" class="account-field__error"></div>
-
+                <input type="hidden"
+                       name="returnUrl"
+                       value="@ViewData["ReturnUrl"]" />
                 <!-- الاسم -->
                 <div class="account-field">
                     <label for="account-name">الاسم بالكامل</label>

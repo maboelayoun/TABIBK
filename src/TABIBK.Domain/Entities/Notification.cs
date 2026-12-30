@@ -1,22 +1,34 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using TABIBK.Domain.Common;
+﻿using TABIBK.Domain.Common;
+using TABIBK.Domain.Enums;
 
-namespace TABIBK.Domain.Entities
+namespace TABIBK.Domain.Entities;
+
+public class Notification : BaseEntity
 {
-    public class Notification:BaseEntity
-    {
-        public int UserId { get; set; }
+    // Recipient
+    public int UserId { get; set; }
 
-        public User User { get; set; } = null!;
+    public User User { get; set; } = null!;
 
-        public string Title { get; set; } = string.Empty;
+    // Notification content
+    public string Title { get; set; } = string.Empty;
 
-        public string Message { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
 
-        public bool IsRead { get; set; }
-    }
+    public NotificationType Type { get; set; }
+
+    // Related appointment
+    public int? AppointmentId { get; set; }
+
+    public Appointment? Appointment { get; set; }
+
+    // User who performed the action
+    public int? ActorUserId { get; set; }
+
+    public User? ActorUser { get; set; }
+
+    // Read status
+    public bool IsRead { get; set; } = false;
+
+    public DateTime? ReadAt { get; set; }
 }
