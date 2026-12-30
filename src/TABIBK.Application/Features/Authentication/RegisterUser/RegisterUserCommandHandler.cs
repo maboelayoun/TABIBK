@@ -40,10 +40,10 @@ public class RegisterUserCommandHandler
            await _userRepository.GetByEmailAsync(
                request.Email);
 
-        if (existingUser is not null)
-        {
-            throw new BusinessException("رقم الهاتف مسجل بالفعل");
-        }
+        //if (existingUser is not null)
+        //{
+        //    throw new BusinessException("رقم الهاتف مسجل بالفعل");
+        //}
         //if (existingUserByEmail is not null)
         //{
         //    throw new BusinessException(" البريد الالكتروني مسجل بالفعل");

@@ -135,12 +135,88 @@ public class DoctorBookingsViewModel
     public AddBookingForm Form { get; set; } = new();
 }
 
+//public class DoctorClinicsViewModel
+//{
+//    public List<ClinicRow> Clinics { get; set; } = new();
+//    public ClinicForm Form { get; set; } = new();
+//}
+
+
 public class DoctorClinicsViewModel
 {
-    public List<ClinicRow> Clinics { get; set; } = new();
-    public ClinicForm Form { get; set; } = new();
+    public List<ClinicItemViewModel> Clinics { get; set; } = new();
+
+    public CreateClinicViewModel Form { get; set; } = new();
 }
 
+public class CreateClinicViewModel
+{
+    [Required(ErrorMessage = "اسم العيادة مطلوب")]
+    [MaxLength(200)]
+    public string Name { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "المحافظة مطلوبة")]
+    [Range(1, int.MaxValue, ErrorMessage = "اختر المحافظة")]
+    public int GovernorateId { get; set; }
+
+    public int? CenterId { get; set; }
+
+    public int? VillageId { get; set; }
+
+    [Required(ErrorMessage = "العنوان مطلوب")]
+    public string Address { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "رقم الهاتف مطلوب")]
+    public string PhoneNumber { get; set; } = string.Empty;
+
+    [Range(0, 100000, ErrorMessage = "سعر الكشف غير صحيح")]
+    public decimal ConsultationFee { get; set; }
+
+    [Range(1, 6, ErrorMessage = "عدد المرضى يجب أن يكون من 1 إلى 6")]
+    public int PatientsPerHour { get; set; } = 4;
+
+    [Range(-90, 90)]
+    public decimal? Latitude { get; set; }
+
+    [Range(-180, 180)]
+    public decimal? Longitude { get; set; }
+}
+public class EditClinicViewModel : CreateClinicViewModel
+{
+    public int Id { get; set; }
+    public bool IsActive { get; set; }
+}
+
+public class ClinicItemViewModel
+{
+    public int Id { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+
+    //public string Governorate { get; set; } = string.Empty;
+
+    // public string City { get; set; } = string.Empty;
+    // Governorate (Required)
+    public int GovernorateId { get; set; }
+
+
+    // Center (Optional)
+    public int? CenterId { get; set; }
+
+
+    // Village (Optional)
+    public int? VillageId { get; set; }
+
+    public string Address { get; set; } = string.Empty;
+
+    public string PhoneNumber { get; set; } = string.Empty;
+
+    public decimal ConsultationFee { get; set; }
+
+    public int PatientsPerHour { get; set; }
+
+    public bool IsActive { get; set; }
+}
 public class MonthStat
 {
     public string Label { get; set; } = string.Empty;

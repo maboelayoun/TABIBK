@@ -1,0 +1,253 @@
+﻿@model TABIBK.Models.Patient.BookingContinueViewModel
+@{
+    ViewData["Title"] = "الحجز لمين؟";
+    var owner = Model.Patients.FirstOrDefault(p => p.IsAccountOwner);
+    var bookingDate = Model.Date.ToString("yyyy-MM-dd");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking-continue.css" asp-append-version="true" />
+}
+<main class="bc-page" dir="rtl">
+    <div class="container bc-container">
+        <header class="bc-heading">
+            <a class="bc-back" asp-controller="PatientDoctor" asp-action="Details"
+               asp-route-id="@Model.DoctorId" asp-route-clinicId="@Model.ClinicId">العودة للمواعيد</a>
+            <h1>الحجز لمين؟</h1>
+            <p>اختار الشخص اللي هيروح للكشف</p>
+        </header>
+
+        <section class="bc-card bc-summary" aria-labelledby="bc-summary-title">
+            <h2 id="bc-summary-title">ملخص الموعد</h2>
+            <div class="bc-summary-grid">
+                <div><span>يوم الكشف</span><strong>@bookingDate</strong></div>
+                <div><span>الفترة المحجوزة مبدئيًا</span><strong>من @Model.StartTime.ToString("HH:mm") إلى @Model.EndTime.ToString("HH:mm")</strong></div>
+            </div>
+            <p class="bc-hint">اختيار الفترة لا يؤكد الحجز. هنتحقق من توافرها وقت التأكيد.</p>
+        </section>
+
+        <section class="bc-card" aria-labelledby="bc-patients-title">
+            <h2 id="bc-patients-title">اختر المريض</h2>
+            <form asp-controller="Booking" asp-action="Review" method="post" id="bc-patient-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="DoctorId" value="@Model.DoctorId" />
+                <input type="hidden" name="ClinicId" value="@Model.ClinicId" />
+                <input type="hidden" name="Date" value="@bookingDate" />
+                <input type="hidden" name="StartTime" value="@Model.StartTime.ToString("HH:mm:ss")" />
+                <input type="hidden" name="EndTime" value="@Model.EndTime.ToString("HH:mm:ss")" />
+
+                <div class="bc-options">
+                    <label class="bc-option">
+                        <input type="radio" name="PatientSelection" value="@(owner?.Id.ToString() ?? "self")" required checked />
+                        <span class="bc-option-content"><strong>@(owner?.FullName ?? Model.AccountOwnerName)</strong><span class="bc-tag">نفسي</span></span>
+                    </label>
+                    @foreach (var patient in Model.Patients.Where(p => !p.IsAccountOwner))
+                    {
+                        <label class="bc-option">
+                            <input type="radio" name="PatientSelection" value="@patient.Id" required />
+                            <span class="bc-option-content"><strong>@patient.FullName</strong><span class="bc-tag bc-tag--muted">مريض محفوظ</span></span>
+                        </label>
+                    }
+                </div>
+                <div id="newPatientContainer" class="bc-options"></div>
+                <button type="button" class="bc-add" id="bc-open-add"><span aria-hidden="true">＋</span> إضافة مريض جديد</button>
+                <button type="submit" class="bc-primary">مراجعة الحجز</button>
+            </form>
+        </section>
+    </div>
+</main>
+
+<dialog id="bc-add-dialog" class="bc-dialog" aria-labelledby="bc-dialog-title">
+    <div class="bc-dialog-header">
+        <h2 id="bc-dialog-title">إضافة مريض جديد</h2>
+        <button type="button" id="bc-close-add" class="bc-close" aria-label="إغلاق">×</button>
+    </div>
+    <p class="bc-hint">احفظ بيانات المريض لاستخدامها في حجوزاتك القادمة.</p>
+    <div class="bc-fields" dir="rtl">
+
+        <!-- Patient Name -->
+        <label for="newPatientName">
+            اسم المريض *
+        </label>
+
+        <input type="text"
+               id="newPatientName"
+               placeholder="اكتب الاسم بالكامل"
+               required />
+
+        <!-- Phone -->
+        <label for="newPatientPhone">
+            رقم الهاتف (اختياري)
+        </label>
+
+        <input type="tel"
+               id="newPatientPhone"
+               placeholder="رقم الهاتف"
+               dir="ltr" />
+
+        <!-- Date Of Birth -->
+        <label for="newPatientBirthDate">
+            تاريخ الميلاد (اختياري)
+        </label>
+
+        <input type="date"
+               id="newPatientBirthDate" />
+
+        <!-- Gender -->
+        <label for="newPatientGender">
+            النوع (اختياري)
+        </label>
+
+        <select id="newPatientGender">
+            <option value="">اختر النوع</option>
+            <option value="Male">ذكر</option>
+            <option value="Female">أنثى</option>
+        </select>
+
+    </div>
+    <p class="bc-hint">
+        سيتم حفظ بيانات المريض في حسابك لاستخدامها في الحجوزات القادمة.
+    </p>
+    <button type="button"
+            id="saveNewPatient"
+            class="bc-primary">
+
+        حفظ واختيار المريض
+
+    </button>
+    <button type="button" class="bc-cancel" id="bc-cancel-add">إلغاء</button>
+</dialog>
+@section Scripts {
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const dialog = document.getElementById("bc-add-dialog");
+
+            const openButton = document.getElementById("bc-open-add");
+            const closeButton = document.getElementById("bc-close-add");
+            const cancelButton = document.getElementById("bc-cancel-add");
+            const saveButton = document.getElementById("saveNewPatient");
+
+            // Open Modal
+            openButton.addEventListener("click", function () {
+                dialog.showModal();
+            });
+
+            // Close Modal
+            closeButton.addEventListener("click", function () {
+                dialog.close();
+            });
+
+            cancelButton.addEventListener("click", function () {
+                dialog.close();
+            });
+
+            // Save Patient
+            saveButton.addEventListener("click", async function () {
+
+                const fullName = document
+                    .getElementById("newPatientName")
+                    .value.trim();
+
+                if (!fullName) {
+                    alert("من فضلك أدخل اسم المريض");
+                    return;
+                }
+
+                const data = {
+                    fullName: fullName,
+
+                    mobileNumber:
+                        document.getElementById("newPatientPhone").value || null,
+
+                    dateOfBirth:
+                        document.getElementById("newPatientBirthDate").value || null,
+
+                    gender:
+                        document.getElementById("newPatientGender").value || null
+                };
+
+                saveButton.disabled = true;
+
+                try {
+
+                    // AntiForgery Token
+                    const token = document.querySelector(
+                        '#bc-patient-form input[name="__RequestVerificationToken"]'
+                    ).value;
+
+                    // Call MVC Controller
+                    const response = await fetch(
+                        '@Url.Action("AddPatient", "Booking")',
+                        {
+                            method: "POST",
+                            credentials: "same-origin",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "RequestVerificationToken": token
+                            },
+                            body: JSON.stringify(data)
+                        }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const patient = await response.json();
+
+                    // Create patient option
+                    const label = document.createElement("label");
+                    label.className = "bc-option";
+
+                    const radio = document.createElement("input");
+                    radio.type = "radio";
+                    radio.name = "PatientSelection";
+                    radio.value = patient.id;
+                    radio.required = true;
+
+                    const content = document.createElement("span");
+                    content.className = "bc-option-content";
+
+                    const name = document.createElement("strong");
+                    name.textContent = patient.fullName;
+
+                    const badge = document.createElement("span");
+                    badge.className = "bc-tag";
+                    badge.textContent = "مريض جديد";
+
+                    content.append(name, badge);
+                    label.append(radio, content);
+
+                    // Unselect other patients
+                    document.querySelectorAll(
+                        'input[name="PatientSelection"]'
+                    ).forEach(x => x.checked = false);
+
+                    // Add new patient to list
+                    document.getElementById("newPatientContainer")
+                        .appendChild(label);
+
+                    // Select new patient
+                    radio.checked = true;
+
+                    // Close Modal
+                    dialog.close();
+
+                } catch (error) {
+
+                    console.error("Add Patient Error:", error);
+
+                    alert("تعذر حفظ المريض. حاول مرة أخرى.");
+
+                } finally {
+
+                    saveButton.disabled = false;
+
+                }
+            });
+
+        });
+    </script>
+
+}

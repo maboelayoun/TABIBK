@@ -1,0 +1,528 @@
+﻿@model TABIBK.Models.Patient.PatientClinicDetailsViewModel
+@inject IConfiguration Config
+@using System.Globalization
+@{
+    ViewData["Title"] = "مواعيد العيادة";
+    var apiBaseUrl = Config["ApiSettings:BaseUrl"] ?? "https://localhost:52118";
+    var photo = TABIBK.Helpers.ApiFiles.Url(apiBaseUrl, Model.DoctorImageUrl);
+    var hasLocation = Model.Latitude is >= -90 and <= 90 && Model.Longitude is >= -180 and <= 180;
+    var lat = Model.Latitude?.ToString(CultureInfo.InvariantCulture);
+    var lng = Model.Longitude?.ToString(CultureInfo.InvariantCulture);
+    var location = string.Join("، ", new[] { Model.GovernorateName, Model.DistrictName, Model.VillageName }
+        .Where(x => !string.IsNullOrWhiteSpace(x)));
+    var directions = hasLocation ? $"https://www.google.com/maps/dir/?api=1&destination={lat}%2C{lng}" : null;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/patient-doctor-details.css" asp-append-version="true" />
+    @if (hasLocation)
+    {
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    }
+}
+
+<main class="pd-page" dir="rtl">
+    <div class="container pd-container">
+        <a asp-controller="Home" asp-action="Index" asp-fragment="doctors" class="pd-back">
+            <i class="bi bi-arrow-right" aria-hidden="true"></i> العودة للنتائج
+        </a>
+        <header class="pd-header">
+            <h1>مواعيد العيادة</h1>
+            <p>تفاصيل الطبيب وموقع العيادة</p>
+        </header>
+
+        <section class="pd-card" aria-labelledby="pd-doctor-name">
+            <div class="pd-doctor">
+                @if (!string.IsNullOrWhiteSpace(photo))
+                {
+                    <img class="pd-doctor__photo" src="@photo" alt="صورة الطبيب" loading="eager" />
+                }
+                else
+                {
+                    <span class="pd-doctor__photo pd-doctor__fallback" aria-hidden="true"><i class="bi bi-person"></i></span>
+                }
+                <div class="pd-doctor__info">
+                    <h2 id="pd-doctor-name">@Model.DoctorName</h2>
+                    @if (!string.IsNullOrWhiteSpace(Model.SpecializationName))
+                    {
+                        <span class="pd-chip">@Model.SpecializationName</span>
+                    }
+                    <h3>@Model.ClinicName</h3>
+                    <p class="pd-muted"><i class="bi bi-geo-alt" aria-hidden="true"></i> @location</p>
+                </div>
+            </div>
+            <div class="pd-fee"><span>سعر الكشف</span><strong>@Model.ConsultationFee.ToString("0.##") د.ك</strong></div>
+        </section>
+
+        <section class="pd-card" aria-labelledby="pd-location-title">
+            <div class="pd-section-head">
+                <div>
+                    <h2 id="pd-location-title">موقع العيادة</h2>
+                    <p class="pd-muted">@location</p>
+                    <p class="pd-address">@Model.ClinicAddress</p>
+                </div>
+                @if (hasLocation)
+                {
+                    <a class="pd-outline" href="@directions" target="_blank" rel="noopener noreferrer">
+                        <i class="bi bi-cursor" aria-hidden="true"></i> الاتجاهات
+                    </a>
+                }
+            </div>
+            @if (hasLocation)
+            {
+                <div id="pd-map" class="pd-map" aria-label="موقع العيادة على الخريطة"></div>
+            }
+            else
+            {
+                <p class="pd-notice">لم يتم تحديد إحداثيات موقع العيادة بعد. يمكنك الاعتماد على العنوان المكتوب أعلاه.</p>
+            }
+        </section>
+
+        <section class="pd-card"
+                 id="appointments"
+                 aria-labelledby="pd-appointments-title"
+                 data-clinic-id="@Model.ClinicId"
+                 data-slots-url="@Url.Action("AvailableSlots", "PatientDoctor")"
+                 data-next-available-url="@Url.Action("NextAvailable", "PatientDoctor")">
+
+            <div class="pd-appointments-header">
+                <div>
+                    <h2 id="pd-appointments-title">
+                        اختر يوم الكشف
+                    </h2>
+                    <div class="pd-nearest">
+
+                        <button type="button"
+                                id="findNearestSlot"
+                                class="pd-nearest-btn">
+
+                            <i class="bi bi-calendar-check"
+                               aria-hidden="true"></i>
+
+                            أقرب موعد متاح
+
+                        </button>
+
+                        <span id="nearestSlotMessage"
+                              role="status"
+                              aria-live="polite"></span>
+
+                    </div>
+
+                    <p class="pd-muted">
+                        يمكنك الحجز خلال 90 يومًا قادمًا
+                    </p>
+                </div>
+            </div>
+
+            <!-- Date Navigation -->
+            <div class="pd-date-navigation">
+
+                <button type="button"
+                        id="previousWeek"
+                        class="pd-outline">
+                    السابق
+                </button>
+
+                <span id="weekRange"></span>
+
+                <button type="button"
+                        id="nextWeek"
+                        class="pd-outline">
+                    التالي
+                </button>
+
+            </div>
+
+            <!-- Days -->
+            <div id="bookingDays"
+                 class="pd-booking-days">
+            </div>
+
+            <!-- Hourly Slots -->
+            <div class="pd-slots-section">
+
+                <h3>اختر فترة الكشف</h3>
+
+                <p class="pd-muted">
+                    اختر الساعة المناسبة، وسيتم تحديد رقم دورك عند تأكيد الحجز.
+                </p>
+
+                <div id="availableSlots"
+                     class="pd-available-slots"
+                     aria-live="polite">
+                </div>
+
+            </div>
+
+            <button type="button"
+                    id="continueBooking"
+                    class="pd-continue"
+                    disabled>
+                متابعة الحجز
+            </button>
+
+        </section>
+    </div>
+</main>
+
+@section Scripts {
+    @if (hasLocation)
+    {
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                if (typeof L === 'undefined') return;
+                const lat = @lat;
+                const lng = @lng;
+                const map = L.map('pd-map', { scrollWheelZoom: false }).setView([lat, lng], 15);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors', maxZoom: 19
+                }).addTo(map);
+                L.marker([lat, lng]).addTo(map);
+            });
+
+
+              
+            document.addEventListener("DOMContentLoaded", function () {
+
+                const section = document.getElementById("appointments");
+                if (!section) return;
+
+                const clinicId = section.dataset.clinicId;
+                const slotsUrl = section.dataset.slotsUrl;
+
+                const daysContainer = document.getElementById("bookingDays");
+                const slotsContainer = document.getElementById("availableSlots");
+
+                const previousButton = document.getElementById("previousWeek");
+                const nextButton = document.getElementById("nextWeek");
+                const continueButton = document.getElementById("continueBooking");
+                const weekRange = document.getElementById("weekRange");
+               const nearestButton = document.getElementById("findNearestSlot");
+            const nearestMessage = document.getElementById("nearestSlotMessage");
+
+            const nextAvailableUrl = section.dataset.nextAvailableUrl;
+
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                const maxDate = new Date(today);
+                maxDate.setDate(maxDate.getDate() + 90);
+
+                let weekStart = new Date(today);
+                let selectedDate = null;
+                let selectedSlot = null;
+                let requestVersion = 0;
+
+                const formatter = new Intl.DateTimeFormat("ar-EG", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "short"
+                });
+
+                function addDays(date, days) {
+                    const result = new Date(date);
+                    result.setDate(result.getDate() + days);
+                    return result;
+                }
+
+                function dateKey(date) {
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, "0");
+                    const day = String(date.getDate()).padStart(2, "0");
+
+                    return `${year}-${month}-${day}`;
+                }
+
+                function formatTime(time) {
+                    const [hours, minutes] = time.split(":").map(Number);
+
+                    const date = new Date();
+                    date.setHours(hours, minutes, 0, 0);
+
+                    return new Intl.DateTimeFormat("ar-EG", {
+                        hour: "numeric",
+                        minute: "2-digit",
+                        hour12: true
+                    }).format(date);
+                }
+
+                function renderDays() {
+
+                    daysContainer.replaceChildren();
+
+                    const end = addDays(weekStart, 6);
+
+                    weekRange.textContent =
+                        `${formatter.format(weekStart)} - ${formatter.format(end)}`;
+
+                    previousButton.disabled = weekStart <= today;
+                    nextButton.disabled = addDays(weekStart, 7) > maxDate;
+
+                    for (let i = 0; i < 7; i++) {
+
+                        const date = addDays(weekStart, i);
+
+                        if (date > maxDate) break;
+
+                        const button = document.createElement("button");
+
+                        button.type = "button";
+                        button.className = "pd-day";
+                        button.textContent = formatter.format(date);
+
+                        if (selectedDate === dateKey(date)) {
+                            button.classList.add("selected");
+                        }
+
+                        button.addEventListener("click", async function () {
+
+                            selectedDate = dateKey(date);
+                            selectedSlot = null;
+                            continueButton.disabled = true;
+
+                            renderDays();
+                            await loadSlots(selectedDate);
+                        });
+
+                        daysContainer.appendChild(button);
+                    }
+                }
+                            nearestButton.addEventListener("click", async function () {
+
+                nearestButton.disabled = true;
+                nearestMessage.textContent = "جاري البحث عن أقرب موعد...";
+
+                try {
+                    const url = new URL(
+                        nextAvailableUrl,
+                        window.location.origin
+                    );
+
+                    url.searchParams.set("clinicId", clinicId);
+
+                    const response = await fetch(url, {
+                        headers: {
+                            "Accept": "application/json"
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                                const contentType = response.headers.get("content-type") || "";
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            if (!contentType.includes("application/json")) {
+                throw new Error(
+                    `Expected JSON but received ${contentType}`
+                );
+            }
+
+            const result = await response.json();
+
+            console.log("Next Available Result:", result);
+
+                    if (!result.date || !result.slot) {
+                        nearestMessage.textContent =
+                            "لا توجد مواعيد متاحة خلال فترة الحجز الحالية.";
+                        return;
+                    }
+
+                    // Parse the date locally to avoid UTC timezone shifts
+                    const [year, month, day] = result.date
+                        .substring(0, 10)
+                        .split("-")
+                        .map(Number);
+
+                    const nearestDate = new Date(
+                        year,
+                        month - 1,
+                        day
+                    );
+
+                    // Move the displayed week to the week containing the date
+                    const daysDifference = Math.round(
+                        (nearestDate - today) / 86400000
+                    );
+
+                    const weekOffset = Math.floor(daysDifference / 7) * 7;
+
+                    weekStart = addDays(today, weekOffset);
+
+                    selectedDate = dateKey(nearestDate);
+                    selectedSlot = null;
+
+                    renderDays();
+
+                    // Load the real availability for that date
+                    await loadSlots(selectedDate);
+
+                    nearestMessage.textContent =
+                        `أقرب موعد متاح: ${formatter.format(nearestDate)}، ` +
+                        `من ${formatTime(result.slot.startTime)} ` +
+                        `إلى ${formatTime(result.slot.endTime)}`;
+
+                    document.getElementById("appointments")
+                        .scrollIntoView({
+                            behavior: "smooth",
+                            block: "start"
+                        });
+
+                } catch (error) {
+                    console.error("Next available slot error:", error);
+
+                    nearestMessage.textContent =
+                        "تعذر البحث عن أقرب موعد. حاول مرة أخرى.";
+                } finally {
+                    nearestButton.disabled = false;
+                }
+            });
+                async function loadSlots(date) {
+
+                    const version = ++requestVersion;
+
+                    slotsContainer.textContent = "جاري تحميل المواعيد...";
+
+                    selectedSlot = null;
+                    continueButton.disabled = true;
+
+                    try {
+
+                        const url = new URL(slotsUrl, window.location.origin);
+
+                        url.searchParams.set("clinicId", clinicId);
+                        url.searchParams.set("date", date);
+
+                        const response = await fetch(url, {
+                            headers: {
+                                "Accept": "application/json"
+                            }
+                        });
+
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+
+                        const result = await response.json();
+
+                        if (version !== requestVersion) return;
+
+                        slotsContainer.replaceChildren();
+
+                        if (!result.slots || result.slots.length === 0) {
+                            slotsContainer.textContent =
+                                "لا توجد مواعيد عمل متاحة في هذا اليوم.";
+                            return;
+                        }
+
+                        result.slots.forEach(slot => {
+
+                            const button = document.createElement("button");
+
+                            button.type = "button";
+                            button.className = "pd-slot";
+
+                            const title = document.createElement("strong");
+
+                            title.textContent =
+                                `من ${formatTime(slot.startTime)} إلى ${formatTime(slot.endTime)}`;
+
+                            const availability = document.createElement("span");
+
+                            availability.textContent = slot.isAvailable
+                                ? `متبقي ${slot.remainingCount} من ${slot.capacity}`
+                                : "مكتملة";
+
+                            button.append(title, availability);
+
+                            button.disabled = !slot.isAvailable;
+
+                            button.addEventListener("click", function () {
+
+                                document.querySelectorAll(".pd-slot")
+                                    .forEach(x => x.classList.remove("selected"));
+
+                                button.classList.add("selected");
+
+                                selectedSlot = slot;
+                                continueButton.disabled = false;
+                            });
+
+                            slotsContainer.appendChild(button);
+                        });
+
+                    } catch (error) {
+
+                        if (version !== requestVersion) return;
+
+                        console.error("Failed to load slots:", error);
+
+                        slotsContainer.textContent =
+                            "تعذر تحميل المواعيد. حاول مرة أخرى.";
+                    }
+                }
+
+                previousButton.addEventListener("click", function () {
+
+                    weekStart = addDays(weekStart, -7);
+
+                    selectedDate = null;
+                    selectedSlot = null;
+
+                    ++requestVersion;
+                    slotsContainer.replaceChildren();
+                    continueButton.disabled = true;
+
+                    renderDays();
+                });
+
+                nextButton.addEventListener("click", function () {
+
+                    weekStart = addDays(weekStart, 7);
+
+                    selectedDate = null;
+                    selectedSlot = null;
+
+                    ++requestVersion;
+                    slotsContainer.replaceChildren();
+                    continueButton.disabled = true;
+
+                    renderDays();
+                });
+
+                           continueButton.addEventListener("click", function () {
+
+                if (!selectedDate || !selectedSlot) return;
+
+                const url = new URL(
+                    '@Url.Action("Continue", "Booking")',
+                    window.location.origin
+                );
+
+                url.searchParams.set("doctorId", "@Model.DoctorId");
+                url.searchParams.set("clinicId", clinicId);
+                url.searchParams.set("date", selectedDate);
+                url.searchParams.set("startTime", selectedSlot.startTime);
+                url.searchParams.set("endTime", selectedSlot.endTime);
+
+                window.location.href = url.toString();
+            });
+
+                renderDays();
+
+                // Load today's slots automatically
+                selectedDate = dateKey(today);
+                renderDays();
+                loadSlots(selectedDate);
+
+            });
+        </script>
+      
+    }
+}

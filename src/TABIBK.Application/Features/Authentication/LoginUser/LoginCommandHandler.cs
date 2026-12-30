@@ -27,7 +27,8 @@ public class LoginCommandHandler
         CancellationToken cancellationToken)
     {
         var user = await _userRepository
-            .GetByPhoneNumberAsync(request.PhoneNumber);
+           .GetByPhoneNumberAsync(request.PhoneNumber);
+          
       
 
 
@@ -50,6 +51,7 @@ public class LoginCommandHandler
 
         return new LoginResponse
         {
+            UserId = user.Id,
             AccessToken = token,
             ExpiresAt = DateTime.Now.AddDays(7),
             FullName = user.FullName,

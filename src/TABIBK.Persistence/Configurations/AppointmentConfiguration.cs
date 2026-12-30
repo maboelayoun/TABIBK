@@ -30,7 +30,18 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
             .HasForeignKey(x => x.TimeSlotId)
             .OnDelete(DeleteBehavior.NoAction);
 
-        builder.HasIndex(x => x.TimeSlotId)
-            .IsUnique();
+        builder.HasIndex(x => x.TimeSlotId);
+        builder.HasIndex(x => new
+        {
+            x.TimeSlotId,
+            x.QueueNumber
+        })
+.IsUnique()
+.HasFilter("[QueueNumber] IS NOT NULL AND [Status] <> 3");
+
+        builder.ToTable(t =>
+    t.HasCheckConstraint(
+        "CK_Appointments_QueueNumber",
+        "[QueueNumber] IS NULL OR [QueueNumber] > 0"));
     }
 }

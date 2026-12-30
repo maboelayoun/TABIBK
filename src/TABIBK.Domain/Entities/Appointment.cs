@@ -25,7 +25,7 @@ namespace TABIBK.Domain.Entities
         public int TimeSlotId { get; set; }
 
         public TimeSlot TimeSlot { get; set; } = null!;
-
+        public int QueueNumber { get; set; }
         public BookingSource BookingSource { get; set; }
 
         public AppointmentStatus Status { get; set; }

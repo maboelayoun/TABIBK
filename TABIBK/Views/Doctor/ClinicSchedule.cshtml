@@ -1,0 +1,199 @@
+@model TABIBK.Models.DoctorPanel.ClinicScheduleViewModel
+@{
+    Layout = "_DoctorLayout";
+    ViewData["Title"] = "مواعيد العيادة";
+
+    // DayOfWeek: الأحد = 0 ... السبت = 6. لو الـ API عندك بيرقّم غير كده، غيّر القيم هنا بس.
+    var days = new (int Value, string Name)[]
+    {
+        (6, "السبت"), (0, "الأحد"), (1, "الاثنين"), (2, "الثلاثاء"),
+        (3, "الأربعاء"), (4, "الخميس"), (5, "الجمعة")
+    };
+
+    // "09:00:00" → "09:00"
+    string Hm(string? t) => string.IsNullOrEmpty(t) ? "" : (t.Length >= 5 ? t[..5] : t);
+}
+
+<div class="req-head">
+    <div>
+        <h1 class="admin-title">إضافة مواعيد العيادة</h1>
+        <p class="admin-subtitle">@Model.ClinicName · @Model.PatientsPerHour مرضى في الساعة</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-action="Clinics">
+        العودة إلى العيادات <i class="bi bi-arrow-left"></i>
+    </a>
+</div>
+
+<div class="row g-3">
+
+    <!-- ===== نموذج الإضافة ===== -->
+    <div class="col-12 col-xl-7">
+        <section class="admin-card h-100">
+            <header class="admin-card__head">
+                <span class="admin-card__icon tone-green"><i class="bi bi-calendar-plus"></i></span>
+                <h2 class="admin-card__title">إضافة فترة عمل</h2>
+            </header>
+
+            <form asp-controller="Doctor" asp-action="AddWorkingPeriods" method="post"
+                  id="periodForm" data-per-hour="@Model.PatientsPerHour">
+
+                <input type="hidden" name="ClinicId" value="@Model.ClinicId" />
+
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="form-label mb-0">أيام العمل</span>
+                    <span class="small text-muted">
+                        <button type="button" class="link-btn" data-select="all">تحديد الكل</button> ·
+                        <button type="button" class="link-btn" data-select="none">إلغاء التحديد</button>
+                    </span>
+                </div>
+
+                <div class="day-chips">
+                    @foreach (var d in days)
+                    {
+                        <input type="checkbox" class="day-chip__input" id="day-@d.Value" name="Days" value="@d.Value"
+                               @(d.Value != 5 ? "checked" : "") />
+                        <label class="day-chip" for="day-@d.Value">@d.Name</label>
+                    }
+                </div>
+
+                <div class="row g-3 mt-1">
+                    <div class="col-6">
+                        <label for="StartTime" class="form-label">من</label>
+                        <input type="time" id="StartTime" name="StartTime" class="form-control" value="09:00" required />
+                    </div>
+                    <div class="col-6">
+                        <label for="EndTime" class="form-label">إلى</label>
+                        <input type="time" id="EndTime" name="EndTime" class="form-control" value="13:00" required />
+                    </div>
+                </div>
+
+                <p class="text-danger small mt-2 mb-0" id="timeError" role="alert" hidden>
+                    وقت النهاية يجب أن يكون بعد وقت البداية
+                </p>
+
+                <div class="schedule-meta" aria-live="polite">
+                    <div class="schedule-meta__item">
+                        <span class="schedule-meta__label">مدة الفترة</span>
+                        <span class="schedule-meta__value" data-meta="duration">—</span>
+                    </div>
+                    <div class="schedule-meta__item">
+                        <span class="schedule-meta__label">السعة في اليوم</span>
+                        <span class="schedule-meta__value" data-meta="capacity">—</span>
+                    </div>
+                    <div class="schedule-meta__item">
+                        <span class="schedule-meta__label">مدة الموعد</span>
+                        <span class="schedule-meta__value" data-meta="slot">—</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 mt-3" id="submitBtn">
+                    <i class="bi bi-plus-lg"></i> <span data-label>إضافة الفترة</span>
+                </button>
+                <p class="small text-muted mt-2 mb-0">لإضافة فترة ثانية في نفس اليوم (مثلاً مسائية)، كرر الإضافة بوقت مختلف.</p>
+            </form>
+        </section>
+    </div>
+
+    <!-- ===== الفترات المضافة ===== -->
+    <div class="col-12 col-xl-5">
+        <section class="admin-card h-100">
+            <header class="admin-card__head">
+                <span class="admin-card__icon tone-blue"><i class="bi bi-clock-history"></i></span>
+                <h2 class="admin-card__title">الفترات المضافة</h2>
+            </header>
+
+            @foreach (var d in days)
+            {
+                var dayPeriods = Model.Periods.Where(p => p.DayOfWeek == d.Value).OrderBy(p => p.StartTime).ToList();
+
+                <div class="period-day">
+                    <span class="period-day__name">@d.Name</span>
+                    <span class="period-day__chips">
+                        @if (dayPeriods.Any())
+                        {
+                            foreach (var p in dayPeriods)
+                            {
+                                <span class="period-chip" dir="ltr">@Hm(p.StartTime) – @Hm(p.EndTime)</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="period-day__off">لا توجد فترات</span>
+                        }
+                    </span>
+                </div>
+            }
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            var form = document.getElementById('periodForm');
+            var perHour = parseInt(form.getAttribute('data-per-hour'), 10) || 1;
+            var startEl = document.getElementById('StartTime');
+            var endEl = document.getElementById('EndTime');
+            var errorEl = document.getElementById('timeError');
+            var labelEl = document.querySelector('#submitBtn [data-label]');
+            var checks = Array.prototype.slice.call(form.querySelectorAll('input[name="Days"]'));
+
+            function toMin(v) {
+                if (!v) return NaN;
+                var p = v.split(':');
+                return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+            }
+            function meta(name, text) { form.querySelector('[data-meta="' + name + '"]').textContent = text; }
+            function daysText(n) {
+                if (n === 1) return 'يوم واحد';
+                if (n === 2) return 'يومان';
+                return n <= 10 ? n + ' أيام' : n + ' يوماً';
+            }
+            function selectedCount() { return checks.filter(function (c) { return c.checked; }).length; }
+
+            function update() {
+                var s = toMin(startEl.value), e = toMin(endEl.value);
+                var valid = !isNaN(s) && !isNaN(e) && e > s;
+
+                errorEl.hidden = valid || isNaN(s) || isNaN(e);
+
+                if (valid) {
+                    var mins = e - s;
+                    meta('duration', (Math.round(mins / 6) / 10) + ' ساعة');
+                    meta('capacity', Math.floor(mins / 60 * perHour) + ' مريض');
+                    meta('slot', Math.round(60 / perHour) + ' دقيقة');
+                } else {
+                    meta('duration', '—'); meta('capacity', '—'); meta('slot', '—');
+                }
+
+                var n = selectedCount();
+                labelEl.textContent = n ? 'إضافة الفترة · ' + daysText(n) : 'إضافة الفترة';
+            }
+
+            form.addEventListener('click', function (ev) {
+                var btn = ev.target.closest('[data-select]');
+                if (!btn) return;
+                var all = btn.getAttribute('data-select') === 'all';
+                checks.forEach(function (c) { c.checked = all; });
+                update();
+            });
+
+            form.addEventListener('change', update);
+            form.addEventListener('input', update);
+
+            form.addEventListener('submit', function (ev) {
+                var s = toMin(startEl.value), e = toMin(endEl.value);
+                if (selectedCount() === 0) {
+                    ev.preventDefault();
+                    showToast('warning', 'اختر يوماً واحداً على الأقل');
+                } else if (isNaN(s) || isNaN(e) || e <= s) {
+                    ev.preventDefault();
+                    showToast('error', 'وقت النهاية يجب أن يكون بعد وقت البداية');
+                }
+            });
+
+            update();
+        });
+    </script>
+}

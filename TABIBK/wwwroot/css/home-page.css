@@ -1,0 +1,615 @@
+/* ============ الصفحة الرئيسية - طبيبك ============ */
+.hp {
+    --hp-primary: #0d8a7a;
+    --hp-primary-dark: #0a6e62;
+    --hp-primary-soft: #e3f6f1;
+    --hp-ink: #0f2b3d;
+    --hp-muted: #5f7385;
+    --hp-border: #e1e9f0;
+    --hp-bg: #f4f9fb;
+    --hp-radius: 16px;
+    color: var(--hp-ink);
+}
+
+    .hp *, .hp *::before, .hp *::after {
+        box-sizing: border-box;
+    }
+
+/* ---------- الأزرار ---------- */
+.hp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 46px;
+    padding: .6rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .15s, color .15s, border-color .15s;
+}
+
+.hp-btn--primary {
+    background: var(--hp-primary);
+    color: #fff;
+}
+
+    .hp-btn--primary:hover {
+        background: var(--hp-primary-dark);
+        color: #fff;
+    }
+
+.hp-btn--outline {
+    background: #fff;
+    color: var(--hp-primary-dark);
+    border-color: var(--hp-primary);
+}
+
+    .hp-btn--outline:hover {
+        background: var(--hp-primary-soft);
+        color: var(--hp-primary-dark);
+    }
+
+.hp-btn:focus-visible, .hp-link:focus-visible, .hp-input:focus-visible {
+    outline: 3px solid rgba(13, 138, 122, .35);
+    outline-offset: 2px;
+}
+
+.hp-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--hp-primary-dark);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+    .hp-link:hover {
+        text-decoration: underline;
+    }
+
+/* ---------- البداية ---------- */
+.hp-hero {
+    background: linear-gradient(180deg, var(--hp-primary-soft) 0%, #fff 100%);
+    padding: 3rem 0 2.5rem;
+}
+
+.hp-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 2.5rem;
+    align-items: center;
+}
+
+.hp-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    background: #fff;
+    color: var(--hp-primary-dark);
+    border: 1px solid #bfe7dc;
+    border-radius: 999px;
+    padding: .3rem .9rem;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.hp-hero h1 {
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.35;
+    margin: 1rem 0 .5rem;
+}
+
+.hp-hero__lead {
+    color: var(--hp-muted);
+    font-size: 1.1rem;
+    margin: 0 0 1.25rem;
+}
+
+.hp-steps {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.25rem;
+    padding: 0;
+    margin: 0 0 1.5rem;
+}
+
+    .hp-steps li {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        font-weight: 600;
+        font-size: .95rem;
+    }
+
+        .hp-steps li span {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--hp-primary);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: .85rem;
+        }
+
+.hp-hero__art img {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+}
+
+/* ---------- كارت البحث ---------- */
+.hp-search-card {
+    background: #fff;
+    border: 1px solid var(--hp-border);
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(15, 43, 61, .10);
+    padding: 1.5rem;
+}
+
+    .hp-search-card h2 {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 0 0 1rem;
+    }
+
+        .hp-search-card h2 i {
+            color: var(--hp-primary);
+        }
+
+.hp-search {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: .9rem;
+}
+
+.hp-field {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+}
+
+    .hp-field label {
+        font-size: .9rem;
+        font-weight: 600;
+    }
+
+.hp-field--6 {
+    grid-column: span 6;
+}
+
+.hp-field--3 {
+    grid-column: span 3;
+}
+
+.hp-field--2 {
+    grid-column: span 2;
+}
+
+.hp-input {
+    width: 100%;
+    min-height: 46px;
+    padding: .55rem .9rem;
+    border: 1px solid var(--hp-border);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--hp-ink);
+    font: inherit;
+}
+
+    .hp-input:focus {
+        outline: none;
+        border-color: var(--hp-primary);
+        box-shadow: 0 0 0 .2rem rgba(13, 138, 122, .18);
+    }
+
+    .hp-input:disabled {
+        background: var(--hp-bg);
+        color: var(--hp-muted);
+        cursor: not-allowed;
+    }
+
+/* ---------- الأقسام ---------- */
+.hp-section {
+    padding: 2.75rem 0;
+}
+
+.hp-section--alt {
+    background: var(--hp-bg);
+}
+
+.hp-section__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+    .hp-section__head h2 {
+        font-size: 1.6rem;
+        font-weight: 800;
+        margin: 0;
+    }
+
+.hp-count {
+    display: inline-block;
+    vertical-align: middle;
+    margin-inline-start: .5rem;
+    min-width: 28px;
+    padding: .1rem .6rem;
+    border-radius: 999px;
+    background: var(--hp-primary-soft);
+    color: var(--hp-primary-dark);
+    font-size: .9rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.hp-empty {
+    text-align: center;
+    color: var(--hp-muted);
+    padding: 2rem 0;
+    margin: 0;
+}
+
+/* ---------- التخصصات ---------- */
+.hp-specialties {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+}
+
+.hp-specialty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 180px;
+    padding: 18px 12px;
+    background: #ffffff;
+    border: 1px solid #dce6e9;
+    border-radius: 18px;
+    text-align: center;
+    text-decoration: none;
+    color: #11243a;
+    transition: all 0.2s ease;
+}
+
+    .hp-specialty:hover {
+        border-color: #00796f;
+        box-shadow: 0 8px 20px rgba(0, 121, 111, 0.08);
+        transform: translateY(-3px);
+    }
+
+
+    .hp-specialty:hover {
+        border-color: var(--hp-primary);
+        color: var(--hp-primary-dark);
+        box-shadow: 0 8px 24px rgba(15, 43, 61, .08);
+        transform: translateY(-2px);
+    }
+
+.hp-specialty__icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--hp-primary-soft);
+    color: var(--hp-primary-dark);
+    display: grid;
+    place-items: center;
+    font-size: 1.6rem;
+}
+
+    .hp-specialty__icon img {
+        width: 40px;
+        height: 40px;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+
+/* ---------- الأطباء ---------- */
+.hp-doctors {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.25rem;
+}
+
+.hp-doctor {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--hp-border);
+    border-radius: var(--hp-radius);
+    overflow: hidden;
+    transition: box-shadow .2s, transform .2s;
+}
+
+    .hp-doctor:hover {
+        box-shadow: 0 12px 30px rgba(15, 43, 61, .12);
+        transform: translateY(-3px);
+    }
+
+.hp-doctor__media {
+    display: block;
+    aspect-ratio: 4 / 3;
+    background: var(--hp-primary-soft);
+    overflow: hidden;
+}
+
+    .hp-doctor__media img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+    }
+
+.hp-doctor__initial {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: var(--hp-primary-dark);
+}
+
+.hp-doctor__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+    padding: 1rem 1.1rem .25rem;
+}
+
+.hp-doctor__name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.hp-chip {
+    justify-self: start;
+    background: var(--hp-primary-soft);
+    color: var(--hp-primary-dark);
+    border-radius: 999px;
+    padding: .15rem .75rem;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.hp-doctor__meta {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: .3rem;
+    color: var(--hp-muted);
+    font-size: .92rem;
+}
+
+    .hp-doctor__meta i {
+        color: var(--hp-primary);
+        margin-inline-end: .35rem;
+    }
+
+.hp-doctor__cta {
+    margin: .75rem 1.1rem 1.1rem;
+}
+
+/* الموقع: المحافظة ‹ المركز ‹ القرية + العنوان */
+.hp-loc {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    background: var(--hp-bg);
+    border: 1px solid var(--hp-border);
+    border-radius: 12px;
+    padding: .6rem .75rem;
+}
+
+.hp-loc__icon {
+    color: var(--hp-primary);
+    font-size: 1.05rem;
+    margin-top: .15rem;
+    flex-shrink: 0;
+}
+
+.hp-loc__text {
+    min-width: 0;
+    display: grid;
+    gap: .15rem;
+}
+
+.hp-loc__trail {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .15rem .4rem;
+    font-weight: 700;
+    font-size: .95rem;
+}
+
+.hp-loc__sep {
+    color: var(--hp-muted);
+    font-size: .7rem;
+}
+
+.hp-loc__address {
+    margin: 0;
+    color: var(--hp-muted);
+    font-size: .88rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* سعر الكشف: في آخر الكارت */
+.hp-doctor__fee {
+    margin-top: auto;
+    padding-top: .75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px dashed var(--hp-border);
+    color: var(--hp-muted);
+    font-size: .92rem;
+}
+
+    .hp-doctor__fee strong {
+        color: var(--hp-primary-dark);
+        font-size: 1.2rem;
+    }
+
+    .hp-doctor__fee small {
+        font-size: .8rem;
+        font-weight: 600;
+    }
+
+/* ---------- نافذة كل التخصصات ---------- */
+.hp-dialog-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: .6rem;
+}
+
+    .hp-dialog-list a {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .6rem .8rem;
+        border: 1px solid var(--hp-border);
+        border-radius: 12px;
+        color: var(--hp-ink);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .hp-dialog-list a:hover {
+            background: var(--hp-primary-soft);
+            border-color: var(--hp-primary);
+        }
+
+    .hp-dialog-list img {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+/* ---------- الموبايل والتابلت ---------- */
+@media (max-width: 991.98px) {
+    .hp-hero__grid {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+    }
+
+    .hp-hero__art {
+        display: none;
+    }
+
+    .hp-hero {
+        padding: 2rem 0 1.75rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .hp-search {
+        grid-template-columns: 1fr;
+    }
+
+    .hp-field--6, .hp-field--3, .hp-field--2 {
+        grid-column: auto;
+    }
+
+    .hp-search-card {
+        padding: 1.1rem;
+    }
+
+    .hp-specialties {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hp-section__head h2 {
+        font-size: 1.3rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hp-specialty, .hp-doctor {
+        transition: none;
+    }
+
+        .hp-specialty:hover, .hp-doctor:hover {
+            transform: none;
+        }
+}
+.hp-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.hp-page-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 90px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid #006d66;
+    border-radius: 10px;
+    background: #fff;
+    color: #006d66;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+    .hp-page-btn:hover {
+        background: #006d66;
+        color: #fff;
+    }
+
+.hp-page-current {
+    color: #11243a;
+    font-weight: 700;
+}
+.hp-specialty > span:last-child {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+#doctor-search {
+    scroll-margin-top: 110px;
+}

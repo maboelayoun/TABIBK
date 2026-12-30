@@ -7,6 +7,7 @@ using TABIBK.Application.Features.DoctorRequests.ApproveDoctorRequest;
 using TABIBK.Application.Features.DoctorRequests.CreateDoctorRequest;
 using TABIBK.Application.Features.DoctorRequests.Queries;
 using TABIBK.Application.Features.DoctorRequests.RejectDoctorRequest;
+using TABIBK.Domain.Enums;
 
 namespace TABIBK.API.Controllers;
 
@@ -50,7 +51,7 @@ public class DoctorRequestsController
 
         return Ok("Email verified successfully");
     }
-
+    [Authorize(Roles = nameof(UserRole.Admin))]
     [HttpPost("{id}/approve")]
     public async Task<IActionResult> Approve(int id)
     {
@@ -63,7 +64,7 @@ public class DoctorRequestsController
             DoctorId = result
         });
     }
-
+    [Authorize(Roles = nameof(UserRole.Admin))]
     [HttpPost("{id}/reject")]
     public async Task<IActionResult> Reject(
     int id,
@@ -78,7 +79,7 @@ public class DoctorRequestsController
     }
 
     [HttpGet]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = nameof(UserRole.Admin))]
     public async Task<ActionResult<List<DoctorRequestDto>>> GetPending()
     {
         var result = await _mediator.Send(new GetPendingDoctorRequestsQuery());
@@ -86,7 +87,7 @@ public class DoctorRequestsController
     }
 
     [HttpGet("{id:int}")]
-  //  [Authorize(Roles = "Admin")]
+    [Authorize(Roles = nameof(UserRole.Admin))]
     public async Task<ActionResult<DoctorRequestDto>> GetById(int id)
     {
         var result = await _mediator.Send(new GetDoctorRequestByIdQuery(id));

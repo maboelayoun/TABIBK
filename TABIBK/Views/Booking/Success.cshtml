@@ -1,0 +1,217 @@
+﻿@model TABIBK.Models.Patient.ConfirmBookingResultViewModel
+@inject IConfiguration Config
+
+@{
+    var apiBaseUrl = Config["ApiSettings:BaseUrl"]
+        ?? "https://localhost:52118";
+
+    var doctorImage = TABIBK.Helpers.ApiFiles.Url(
+        apiBaseUrl,
+        Model.DoctorImageUrl);
+
+    var hasLocation =
+        Model.Latitude.HasValue &&
+        Model.Longitude.HasValue;
+
+    var mapsUrl = hasLocation
+        ? $"https://www.google.com/maps/dir/?api=1&destination=" +
+          $"{Model.Latitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)}," +
+          $"{Model.Longitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)}"
+        : null;
+}
+@{
+    ViewData["Title"] = "تم تأكيد الحجز";
+}
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/booking-success.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/booking-receipt-print.css"
+          asp-append-version="true" />
+}
+<main class="bs-page" dir="rtl">
+    <div class="bs-container">
+        <header class="bs-hero">
+            <div class="bs-check" aria-hidden="true">&#10003;</div>
+            <h1>
+                @(Model.Status switch
+                {
+                    1 => "الحجز قيد الانتظار",
+                    2 => "تم تأكيد الحجز",
+                    3 => "تم إلغاء الحجز",
+                    4 => "تم إتمام الكشف",
+                    5 => "لم يحضر المريض",
+                    _ => "تفاصيل الحجز"
+                })
+            </h1>
+            <p>تفاصيل الحجز الخاصة بك في طبيبك</p>
+        </header>
+        <section class="bs-ticket" aria-labelledby="receipt-title">
+
+            <!-- Receipt Logo and Title -->
+            <div class="bs-receipt-brand">
+                <img src="~/images/tabibak-A-logo-full.png"
+                     asp-append-version="true"
+                     alt="طبيبك TABIBAK"
+                     class="bs-receipt-logo" />
+
+                <h2 id="receipt-title">إيصال تأكيد الحجز</h2>
+            </div>
+
+            <!-- Booking Reference and Status -->
+            <div class="bs-ticket-header">
+
+                <span class="bs-ref">
+                    رقم الحجز: <b>@Model.AppointmentId</b>
+                </span>
+
+                @{
+                    var (statusText, statusClass) = Model.Status switch
+                    {
+                        1 => ("قيد الانتظار", "bs-status-pending"),
+                        2 => ("مؤكد", "bs-status-confirmed"),
+                        3 => ("ملغي", "bs-status-cancelled"),
+                        4 => ("تم الكشف", "bs-status-completed"),
+                        5 => ("لم يحضر", "bs-status-noshow"),
+                        _ => ("غير معروف", "bs-status-unknown")
+                    };
+                }
+
+                <span class="bs-booking-status @statusClass">
+                    @statusText
+                </span>
+
+            </div>
+
+            @if (Model.Status == 3)
+            {
+                <p class="bs-cancelled-warning">
+                    هذا الحجز ملغي وغير صالح للاستخدام.
+                </p>
+            }
+
+            <!-- Doctor and Clinic -->
+            @if (!string.IsNullOrWhiteSpace(Model.DoctorName))
+            {
+                <div class="bs-doctor-info">
+
+                    @if (!string.IsNullOrWhiteSpace(doctorImage))
+                    {
+                        <img src="@doctorImage"
+                             alt="صورة الطبيب"
+                             class="bs-doctor-photo" />
+                    }
+
+                    <div class="bs-doctor-details">
+
+                        <h3>@Model.DoctorName</h3>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.SpecializationName))
+                        {
+                            <span class="bs-specialty">
+                                @Model.SpecializationName
+                            </span>
+                        }
+
+                        <h4>@Model.ClinicName</h4>
+
+                        <p>
+                            @Model.GovernorateName
+                            @Model.DistrictName
+                            @Model.VillageName
+                        </p>
+
+                        <p>@Model.ClinicAddress</p>
+
+                    </div>
+
+                </div>
+            }
+
+            <!-- Patient Name -->
+            @if (!string.IsNullOrWhiteSpace(Model.PatientName))
+            {
+                <div class="bs-patient-info">
+                    <span>الحجز باسم</span>
+                    <strong>@Model.PatientName</strong>
+                </div>
+            }
+
+            <!-- Consultation Fee -->
+            @if (!string.IsNullOrWhiteSpace(Model.ClinicName))
+            {
+                <div class="bs-clinic-fee">
+                    <span>سعر الكشف</span>
+                    <strong>
+                        @Model.ConsultationFee.ToString("0.##") د.ك
+                    </strong>
+                </div>
+            }
+
+            <!-- Appointment Date -->
+            <div class="bs-ticket-row">
+                <span class="bs-label">
+                    <span class="bs-icon" aria-hidden="true">▣</span>
+                    تاريخ الكشف
+                </span>
+
+                <strong>@Model.Date.ToString("yyyy-MM-dd")</strong>
+            </div>
+
+            <!-- Appointment Period -->
+            <div class="bs-ticket-row">
+                <span class="bs-label">
+                    <span class="bs-icon" aria-hidden="true">◷</span>
+                    الفترة المحجوزة
+                </span>
+
+                <strong>
+                    من @Model.StartTime.ToString("HH:mm")
+                    إلى @Model.EndTime.ToString("HH:mm")
+                </strong>
+            </div>
+
+            <!-- Queue Number -->
+            <div class="bs-queue">
+                <span>رقم دورك</span>
+                <strong>@Model.QueueNumber</strong>
+            </div>
+
+            <!-- Expected Entry Time -->
+            <div class="bs-expected">
+                <span class="bs-label">
+                    <span class="bs-icon" aria-hidden="true">◷</span>
+                    وقت الدخول المتوقع
+                </span>
+
+                <strong>
+                    من @Model.ExpectedStartTime.ToString("HH:mm")
+                    إلى @Model.ExpectedEndTime.ToString("HH:mm")
+                </strong>
+            </div>
+
+            <p class="bs-note">
+                ⓘ وقت الدخول تقديري وقد يتغير حسب سير الكشف.
+            </p>
+
+        </section>
+
+        <div class="bs-actions">
+            @if (hasLocation)
+            {
+                <a href="@mapsUrl"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="bs-btn bs-btn-secondary">
+
+                    📍 الاتجاهات إلى العيادة
+
+                </a>
+            }
+            <button type="button" class="bs-btn bs-btn-primary" onclick="window.print()">طباعة الإيصال <span aria-hidden="true">▣</span></button>
+            <a class="bs-btn bs-btn-secondary" asp-controller="Home" asp-action="Index">العودة للرئيسية <span aria-hidden="true">⌂</span></a>
+        </div>
+    </div>
+</main>

@@ -11,7 +11,9 @@ namespace TABIBK.Domain.Enums
 
         Online = 1,
 
-        Manual = 2
+        Manual = 2,
+        Website=3
+
 
     }
 }

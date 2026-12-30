@@ -3,8 +3,11 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
+using TABIBK.Application.Features.Clinics.GetClinicById;
 using TABIBK.Application.Features.Doctors;
+using TABIBK.Application.Features.Doctors.SearchDoctors;
 
 namespace TABIBK.API.Controllers
 {
@@ -35,6 +38,15 @@ namespace TABIBK.API.Controllers
         {
             var found = await _mediator.Send(new SetDoctorStatusCommand(id, body.IsActive));
             return found ? NoContent() : NotFound(new { message = "الطبيب غير موجود" });
+        }
+
+        [HttpGet("search")]
+        public async Task<IActionResult> Search(
+      [FromQuery] SearchDoctorsQuery query)
+        {
+            var result = await _mediator.Send(query);
+
+            return Ok(result);
         }
     }
 }

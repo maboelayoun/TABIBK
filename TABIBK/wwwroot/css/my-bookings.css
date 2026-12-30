@@ -1,0 +1,230 @@
+﻿.my-bookings-page {
+    padding: 55px 0 90px;
+    background: #f4fafb;
+    min-height: 75vh;
+}
+
+.my-bookings-header {
+    text-align: right;
+    margin-bottom: 35px;
+}
+
+    .my-bookings-header h1 {
+        font-size: 38px;
+        font-weight: 900;
+        color: #11243a;
+        margin-bottom: 12px;
+    }
+
+    .my-bookings-header p {
+        color: #60717f;
+        font-size: 17px;
+    }
+
+.bookings-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.booking-card {
+    background: white;
+    border: 1px solid #e0e9ed;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 5px 18px rgba(15, 40, 60, 0.05);
+}
+
+.booking-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.booking-doctor h2 {
+    font-size: 18px;
+    font-weight: 800;
+    color: #11243a;
+    margin: 0 0 5px;
+}
+
+.booking-doctor span {
+    color: #60717f;
+    font-size: 13px;
+}
+
+.booking-status {
+    background: #d9f5e8;
+    color: #087b56;
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-weight: 800;
+}
+
+.booking-patient {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #e5f7f2;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: #006d66;
+    margin-bottom: 14px;
+    font-size: 13px;
+}
+
+    .booking-patient strong {
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+
+.booking-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid #e0e9ed;
+    border-bottom: 1px solid #e0e9ed;
+}
+    .booking-details > div {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .booking-details span {
+        color: #60717f;
+        font-size: 12px;
+    }
+
+    .booking-details strong {
+        color: #11243a;
+        font-size: 14px;
+    }
+
+.booking-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.booking-btn {
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.booking-btn-primary {
+    background: #00796f;
+    color: white;
+}
+
+.booking-btn-danger {
+    background: white;
+    border-color: #d32f2f;
+    color: #d32f2f;
+}
+
+.booking-btn-success {
+    background: #16845b;
+    color: white;
+}
+
+.booking-btn-outline {
+    background: white;
+    border-color: #60717f;
+    color: #11243a;
+}
+
+.my-bookings-empty {
+    background: white;
+    border-radius: 20px;
+    padding: 60px 25px;
+    text-align: center;
+}
+
+    .my-bookings-empty h2 {
+        color: #11243a;
+        margin-bottom: 12px;
+    }
+
+    .my-bookings-empty p {
+        color: #60717f;
+        margin-bottom: 25px;
+    }
+
+@media (max-width: 768px) {
+    .booking-card {
+        padding: 20px;
+    }
+
+    .booking-card-top {
+        flex-direction: column;
+    }
+
+    .booking-details {
+        grid-template-columns: 1fr;
+    }
+
+    .booking-actions {
+        flex-direction: column;
+    }
+
+    .booking-btn {
+        width: 100%;
+        text-align: center;
+    }
+    .bookings-list {
+        grid-template-columns: 1fr;
+    }
+}
+/* Appointment Status */
+
+.booking-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.booking-status--pending {
+    background: #fff1d6;
+    color: #a85b00;
+}
+
+.booking-status--confirmed {
+    background: #d9f5e8;
+    color: #087b56;
+}
+
+.booking-status--cancelled {
+    background: #fde8e8;
+    color: #b42318;
+}
+
+.booking-status--completed {
+    background: #e4efff;
+    color: #175cd3;
+}
+
+.booking-status--noshow {
+    background: #edf0f3;
+    color: #475467;
+}
+
+.booking-status--unknown {
+    background: #f2f4f7;
+    color: #667085;
+}

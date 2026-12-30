@@ -33,7 +33,11 @@ public static class DependencyInjection
                     ?? Path.Combine(environment.ContentRootPath, "wwwroot"));
         });
         #endregion
+        s.AddHttpContextAccessor();
 
+        s.AddScoped<
+            ICurrentUserService,
+            CurrentUserService>();
         return s;
     }
 }

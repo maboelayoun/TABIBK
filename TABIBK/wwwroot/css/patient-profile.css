@@ -1,0 +1,108 @@
+﻿.patient-profile-page {
+    background: #f2fafb;
+    min-height: 75vh;
+    padding: 45px 0 70px;
+}
+
+.patient-profile-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+    .patient-profile-header h1 {
+        color: #11243a;
+        font-size: 30px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .patient-profile-header p {
+        color: #60717f;
+        font-size: 15px;
+    }
+
+.patient-profile-card {
+    max-width: 650px;
+    margin: auto;
+    background: #fff;
+    border: 1px solid #e0e9ed;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(15, 40, 60, 0.06);
+}
+
+.profile-field {
+    margin-bottom: 20px;
+}
+
+    .profile-field label {
+        display: block;
+        margin-bottom: 8px;
+        color: #11243a;
+        font-weight: 700;
+    }
+
+.profile-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #dce6e9;
+    border-radius: 10px;
+    background: #fff;
+    color: #11243a;
+    font-size: 15px;
+}
+
+    .profile-input:focus {
+        outline: 2px solid #00796f;
+        outline-offset: 1px;
+    }
+
+    .profile-input[readonly] {
+        background: #f3f6f7;
+        cursor: not-allowed;
+    }
+
+.profile-field small {
+    display: block;
+    margin-top: 6px;
+    color: #60717f;
+    font-size: 12px;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.profile-btn {
+    flex: 1;
+    padding: 12px 18px;
+    border-radius: 10px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 800;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.profile-btn-primary {
+    background: #00796f;
+    color: #fff;
+}
+
+.profile-btn-secondary {
+    background: #fff;
+    border-color: #dce6e9;
+    color: #11243a;
+}
+
+@media (max-width: 600px) {
+    .patient-profile-card {
+        padding: 20px;
+    }
+
+    .profile-actions {
+        flex-direction: column;
+    }
+}

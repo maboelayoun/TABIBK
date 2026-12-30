@@ -36,6 +36,11 @@ namespace TABIBK.Persistence.Context
 
         public DbSet<Notification> Notifications => Set<Notification>();
         public DbSet<UserOtp> UserOtps => Set<UserOtp>();
+        public DbSet<ClinicWorkingPeriod> ClinicWorkingPeriods
+    => Set<ClinicWorkingPeriod>();
+        public DbSet<Governorate> Governorates { get; set; }
+        public DbSet<District> Districts { get; set; }
+        public DbSet<Village> Villages { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

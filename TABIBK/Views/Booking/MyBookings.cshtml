@@ -1,0 +1,160 @@
+﻿@* @model List<TABIBK.Models.Bookings.BookingListItemViewModel> *@
+@model TABIBK.Models.Common.PagedResult<TABIBK.Models.Bookings.BookingListItemViewModel>
+
+
+@{
+    ViewData["Title"] = "حجوزاتي";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/my-bookings.css"
+          asp-append-version="true" />
+}
+
+<section class="my-bookings-page" dir="rtl">
+    <div class="container">
+
+        <div class="my-bookings-header">
+            <h1>حجوزاتي</h1>
+            <p>عرض وإدارة حجوزاتك القادمة والسابقة.</p>
+        </div>
+
+        @if (!Model.Items.Any())
+        {
+            <div class="my-bookings-empty">
+                <h2>لا توجد حجوزات حتى الآن</h2>
+                <p>يمكنك البحث عن طبيب وحجز موعد جديد.</p>
+
+                <a asp-controller="Search"
+                   asp-action="Index"
+                   class="booking-btn booking-btn-primary">
+                    ابحث عن طبيب
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="bookings-list">
+
+                @foreach (var booking in Model.Items)
+                {
+                    <article class="booking-card">
+
+                        <div class="booking-card-top">
+
+                            <div class="booking-doctor">
+                                <h2>@booking.DoctorName</h2>
+                                <span>@booking.ClinicName</span>
+                            </div>
+
+                            @{
+                                var (statusText, statusClass) = booking.Status switch
+                                {
+                                    1 => ("قيد الانتظار", "booking-status--pending"),
+                                    2 => ("مؤكد", "booking-status--confirmed"),
+                                    3 => ("ملغي", "booking-status--cancelled"),
+                                    4 => ("تم الكشف", "booking-status--completed"),
+                                    5 => ("لم يحضر", "booking-status--noshow"),
+                                    _ => ("غير معروف", "booking-status--unknown")
+                                };
+                            }
+
+                            <span class="booking-status @statusClass">
+                                @statusText
+                            </span>
+
+                        </div>
+
+                        <div class="booking-patient">
+                            <span>👤 الحجز باسم:</span>
+                            <strong>@booking.PatientName</strong>
+                        </div>
+
+                        <div class="booking-details">
+
+                            <div>
+                                <span>📅 تاريخ الكشف</span>
+                                <strong>
+                                    @booking.Date.ToString("yyyy-MM-dd")
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>🕒 الفترة المحجوزة</span>
+                                <strong>
+                                    من @booking.StartTime.ToString("HH:mm")
+                                    إلى @booking.EndTime.ToString("HH:mm")
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>🔢 رقم الدور</span>
+                                <strong>@booking.QueueNumber</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="booking-actions">
+
+                            @if (booking.Status is 1 or 2)
+                            {
+                                <a asp-controller="Booking"
+                                   asp-action="Receipt"
+                                   asp-route-id="@booking.AppointmentId"
+                                   class="booking-btn booking-btn-outline">
+                                    <i class="bi bi-receipt"></i>
+                                    عرض الإيصال
+                                </a>
+                                <a asp-controller="Booking"
+                                   asp-action="Reschedule"
+                                   asp-route-id="@booking.AppointmentId"
+                                   asp-route-page="@Model.Page"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   class="booking-btn booking-btn-primary">
+                                    تعديل الحجز
+                                </a>
+
+                                <delete-form controller="Booking"
+                                             action="Cancel"
+                                             route-id="@booking.AppointmentId"
+                                             route-page="@Model.Page"
+                                             route-pageSize="@Model.PageSize"
+                                             name="@booking.PatientName"
+                                             entity="الحجز"
+                                             title="تأكيد إلغاء الحجز"
+                                             message="هل أنت متأكد من إلغاء هذا الحجز؟"
+                                             ok-text="نعم، إلغاء الحجز"
+                                             text="إلغاء الحجز"
+                                             icon="bi bi-x-circle"
+                                             button-class="booking-btn booking-btn-danger" />
+
+
+                                @if (User.IsInRole("Doctor") &&
+                                                    booking.Status == 2)
+                                {
+                                    <button type="button"
+                                            class="booking-btn booking-btn-success">
+                                        إتمام الكشف
+                                    </button>
+
+                                    <button type="button"
+                                            class="booking-btn booking-btn-outline">
+                                        لم يحضر
+                                    </button>
+                                }
+                            }
+
+                        </div>
+
+
+                    </article>
+                }
+
+            </div>
+            <partial name="_Pagination" model="Model" />
+
+        }
+
+    </div>
+</section>

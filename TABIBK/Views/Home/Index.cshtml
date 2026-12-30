@@ -1,88 +1,797 @@
 @model HomePageViewModel
+@inject IConfiguration Config
+
 @{
     ViewData["Title"] = "احجز دكتورك بكل سهولة";
-    var searchBar = new DoctorSearchBar(Model.Search, "ابحث عن طبيب");
+
+    var apiBaseUrl = Config["ApiSettings:BaseUrl"]
+        ?? "https://localhost:52118";
+   
+
+    string? FileUrl(string? path) =>
+        TABIBK.Helpers.ApiFiles.Url(apiBaseUrl, path);
+
+    var query = Context.Request.Query;
+
+    string Q(string key) => query[key].ToString();
+
+    var isSearch = Model.IsSearching;
+
+    string DoctorName(string? fullName)
+    {
+        var name = (fullName ?? string.Empty).Trim();
+
+        if (string.IsNullOrEmpty(name))
+            return "طبيب";
+
+        return name.StartsWith("د.") ||
+               name.StartsWith("د ") ||
+               name.StartsWith("دكتور")
+            ? name
+            : "د. " + name;
+    }
+    var doctorsPagination =
+    new TABIBK.Models.Common.PagedResult<int>
+    {
+        Page = Model.CurrentPage,
+        PageSize = Model.PageSize,
+        TotalCount = Model.TotalCount
+    };
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/doctor-search.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+    <link rel="stylesheet"
+          href="~/css/home-page.css"
+          asp-append-version="true" />
 }
 
-<section class="home-hero" aria-labelledby="home-title">
-    <div class="home-hero__scene container">
-        <div class="home-hero__copy">
-            <h1 id="home-title">احجز دكتورك بكل سهولة</h1>
-            <p>ابحث عن الطبيب المناسب واحجز موعدك بسهولة</p>
-            <svg class="home-hero__accent" width="94" height="21" viewBox="0 0 94 21" aria-hidden="true">
-                <path d="M2 20C21 9 57 3 83 2c11-1 11 9 3 8C60 7 26 15 2 20Z" fill="currentColor" />
-            </svg>
-        </div>
-        <div class="home-hero__art" aria-hidden="true">
-            <span class="home-hero__shape"></span>
-            <img src="~/images/hero-doctor.webp" asp-append-version="true" width="662" height="730" alt="" fetchpriority="high" />
-        </div>
-    </div>
-    <div class="container">
-        <partial name="_DoctorSearchBar" model="searchBar" />
-    </div>
-</section>
+<div class="hp">
 
-<section class="home-specialties container" id="specialties" aria-labelledby="specialties-title">
-    <div class="section-heading">
-        <h2 id="specialties-title">التخصصات</h2>
-        <button class="text-button specialties-toggle" type="button" aria-haspopup="dialog" data-dialog-open="specialties-dialog">
-            عرض جميع التخصصات <partial name="_Icon" model='"arrow"' />
+    <!-- ================= HERO + SEARCH ================= -->
+
+    <section class="hp-hero" aria-labelledby="home-title">
+
+        <div class="container hp-hero__grid">
+
+            <div class="hp-hero__copy">
+
+                <span class="hp-eyebrow">
+                    <i class="bi bi-heart-pulse" aria-hidden="true"></i>
+                    رعايتك تبدأ بخطوة
+                </span>
+
+                <h1 id="home-title">
+                    دور على دكتور قريب منك
+                </h1>
+
+                <p class="hp-hero__lead">
+                    اختار التخصص والمنطقة واحجز موعدك بسهولة
+                </p>
+
+                <ol class="hp-steps">
+                    <li><span>1</span> اختر التخصص</li>
+                    <li><span>2</span> حدد منطقتك</li>
+                    <li><span>3</span> احجز موعدك</li>
+                </ol>
+
+                <div class="hp-hero__art" aria-hidden="true">
+                    <img src="~/images/hero-doctor.webp"
+                         asp-append-version="true"
+                         alt=""
+                         loading="eager" />
+                </div>
+
+            </div>
+
+            <!-- SEARCH FORM -->
+
+            <div class="hp-search-card" id="doctor-search">
+
+                <h2>
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    ابحث عن طبيب
+                </h2>
+
+                <form asp-controller="Home"
+                      asp-action="Index"
+                      asp-fragment="doctors"
+                      method="get"
+                      class="hp-search"
+                      data-governorate="@Q("governorateId")"
+                      data-district="@Q("districtId")"
+                      data-village="@Q("villageId")">
+
+                    <input type="hidden"
+                           name="search"
+                           value="true" />
+
+                    <input type="hidden"
+                           name="page"
+                           value="1" />
+
+                    <!-- Doctor Name -->
+
+                    <div class="hp-field hp-field--3">
+
+                        <label for="doctorName">
+                            اسم الطبيب
+                        </label>
+
+                        <input type="text"
+                               id="doctorName"
+                               name="doctorName"
+                               class="hp-input"
+                               value="@Q("doctorName")"
+                               placeholder="ابحث باسم الطبيب"
+                               autocomplete="off" />
+
+                    </div>
+
+                    <!-- Specialization -->
+
+                    <div class="hp-field hp-field--3">
+
+                        <label for="specialtyId">
+                            التخصص
+                        </label>
+
+                        <select id="specialtyId"
+                                name="specialtyId"
+                                class="hp-input">
+
+                            <option value="">
+                                كل التخصصات
+                            </option>
+
+                            @foreach (var specialty in Model.Specializations)
+                            {
+                                <option value="@specialty.Id"
+                                        selected="@(Q("specialtyId") == specialty.Id.ToString())">
+                                    @specialty.NameAr
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <!-- Governorate -->
+
+                    <div class="hp-field hp-field--2">
+
+                        <label for="governorateId">
+                            المحافظة
+                        </label>
+
+                        <select id="governorateId"
+                                name="governorateId"
+                                class="hp-input">
+
+                            <option value="">
+                                كل المحافظات
+                            </option>
+
+                            @foreach (var governorate in Model.Governorates)
+                            {
+                                <option value="@governorate.Id"
+                                        selected="@(Q("governorateId") == governorate.Id.ToString())">
+                                    @governorate.Name
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <!-- District -->
+
+                    <div class="hp-field hp-field--2">
+
+                        <label for="districtId">
+                            المركز أو الحي
+                        </label>
+
+                        <select id="districtId"
+                                name="districtId"
+                                class="hp-input"
+                                disabled>
+
+                            <option value="">
+                                اختر المركز
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- Village -->
+
+                    <div class="hp-field hp-field--2">
+
+                        <label for="villageId">
+                            القرية أو المنطقة
+                        </label>
+
+                        <select id="villageId"
+                                name="villageId"
+                                class="hp-input"
+                                disabled>
+
+                            <option value="">
+                                اختر القرية
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- Submit -->
+
+                    <div class="hp-field hp-field--6">
+
+                        <button type="submit"
+                                class="hp-btn hp-btn--primary">
+
+                            <i class="bi bi-search"
+                               aria-hidden="true"></i>
+
+                            ابحث الآن
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ================= SPECIALIZATIONS ================= -->
+
+    <section class="hp-section"
+             id="specialties"
+             aria-labelledby="specialties-title">
+
+        <div class="container">
+
+            <div class="hp-section__head">
+
+                <h2 id="specialties-title">
+                    اختر التخصص المناسب لك
+                </h2>
+
+                <button class="hp-link"
+                        type="button"
+                        aria-haspopup="dialog"
+                        data-dialog-open="specialties-dialog">
+
+                    عرض كل التخصصات
+
+                    <i class="bi bi-arrow-left"
+                       aria-hidden="true"></i>
+
+                </button>
+
+            </div>
+
+            <ul class="hp-specialties">
+
+                @foreach (var specialty in Model.Specializations.Take(8))
+                {
+                    var icon = FileUrl(specialty.IconUrl);
+
+                    <li>
+
+                        <a class="hp-specialty"
+                           asp-controller="Home"
+                           asp-action="Index"
+                           asp-route-search="true"
+                           asp-route-specialtyId="@specialty.Id"
+                           asp-fragment="doctors">
+
+                            <span class="hp-specialty__icon">
+
+                                @if (icon is not null)
+                                {
+                                    <img src="@icon"
+                                         alt=""
+                                         width="40"
+                                         height="40"
+                                         loading="lazy" />
+                                }
+                                else
+                                {
+                                    <i class="bi bi-heart-pulse"
+                                       aria-hidden="true"></i>
+                                }
+
+                            </span>
+
+                            <span>@specialty.NameAr</span>
+
+                        </a>
+
+                    </li>
+                }
+
+            </ul>
+
+        </div>
+
+    </section>
+
+    <!-- ================= DOCTORS ================= -->
+
+    <section class="hp-section hp-section--alt"
+             id="doctors"
+             aria-labelledby="doctors-title">
+
+        <div class="container">
+
+            <div class="hp-section__head">
+
+                <h2 id="doctors-title">
+
+                    @(isSearch
+                                        ? "نتائج البحث"
+                                        : "الأطباء المتاحون")
+
+                    @if (isSearch)
+                    {
+                        <span class="hp-count">
+                            @Model.TotalCount
+                        </span>
+                    }
+
+                </h2>
+
+                @if (isSearch)
+                {
+                    <a class="hp-link"
+                       asp-controller="Home"
+                       asp-action="Index"
+                       asp-fragment="doctors">
+
+                        <i class="bi bi-x-circle"
+                           aria-hidden="true"></i>
+
+                        مسح البحث
+
+                    </a>
+                }
+                else
+                {
+                    <a class="hp-link"
+                       asp-controller="Home"
+                       asp-action="Index"
+                       asp-route-search="true"
+                       asp-fragment="doctors">
+
+                        عرض كل الأطباء
+
+                        <i class="bi bi-arrow-left"
+                           aria-hidden="true"></i>
+
+                    </a>
+                }
+
+            </div>
+
+            @if (!Model.Doctors.Any())
+            {
+                <p class="hp-empty">
+
+                    @(isSearch
+                                    ? "لا يوجد أطباء مطابقون لبحثك، جرّب تغيير الفلاتر."
+                                    : "لا يوجد أطباء متاحون حالياً.")
+
+            </p>
+                        }
+            else
+            {
+                <div class="hp-doctors">
+
+                    @foreach (var doctor in Model.Doctors)
+                    {
+                        var photo = FileUrl(doctor.ImageUrl);
+
+                        var bare = (doctor.FullName ?? string.Empty)
+                        .Replace("د.", "")
+                        .Trim();
+
+                        var initial = bare.Length > 0
+                        ? bare[..1]
+                        : "د";
+
+                        var fee = doctor.ConsultationFee.ToString("0.##");
+
+                        var hasFee = doctor.ConsultationFee > 0;
+
+                        var locationParts = new[]
+                        {
+                                doctor.GovernorateName,
+                                doctor.DistrictName,
+                                doctor.VillageName
+                                }
+                        .Where(x => !string.IsNullOrWhiteSpace(x))
+                        .ToList();
+
+                        var hasAddress =
+                        !string.IsNullOrWhiteSpace(doctor.ClinicAddress);
+
+                        <article class="hp-doctor">
+
+                            <!-- Doctor Image -->
+
+                            <a class="hp-doctor__media"
+                               asp-controller="Doctors"
+                               asp-action="Details"
+                               asp-route-id="@doctor.DoctorId"
+                               asp-route-clinicId="@doctor.ClinicId"
+                               tabindex="-1"
+                               aria-hidden="true">
+
+                                @if (photo is not null)
+                                {
+                                    <img src="@photo"
+                                         alt=""
+                                         loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span class="hp-doctor__initial">
+                                        @initial
+                                    </span>
+                                }
+
+                            </a>
+
+                            <!-- Doctor Information -->
+
+                            <div class="hp-doctor__body">
+
+                                <h3 class="hp-doctor__name">
+                                    @DoctorName(doctor.FullName)
+                                </h3>
+
+                                @if (!string.IsNullOrWhiteSpace(
+                                                        doctor.SpecializationName))
+                                {
+                                    <span class="hp-chip">
+                                        @doctor.SpecializationName
+                                    </span>
+                                }
+
+                                @if (isSearch &&
+                                                        !string.IsNullOrWhiteSpace(doctor.ClinicName))
+                                {
+                                    <p class="hp-doctor__clinic">
+                                        <i class="bi bi-hospital"
+                                           aria-hidden="true"></i>
+
+                                        @doctor.ClinicName
+                                    </p>
+                                }
+
+                                <!-- Location -->
+                                @if (locationParts.Any() || hasAddress)
+                                {
+                                    <div class="hp-loc">
+
+                                        <i class="bi bi-geo-alt-fill hp-loc__icon"
+                                           aria-hidden="true"></i>
+
+                                        <div class="hp-loc__text">
+
+                                            @if (locationParts.Any())
+                                            {
+                                                <p class="hp-loc__trail">
+
+                                                    @for (int i = 0;
+                                                                                        i < locationParts.Count;
+                                                                                        i++)
+                                                    {
+                                                        if (i > 0)
+                                                        {
+                                                            <i class="bi bi-chevron-left hp-loc__sep"
+                                                               aria-hidden="true"></i>
+                                                        }
+
+                                                        <span>
+                                                            @locationParts[i]
+                                                        </span>
+                                                    }
+
+                                                </p>
+                                            }
+
+                                            @if (hasAddress)
+                                            {
+                                                <p class="hp-loc__address">
+                                                    @doctor.ClinicAddress
+                                                </p>
+                                            }
+
+                                        </div>
+
+                                    </div>
+                                }
+
+                                <!-- Consultation Fee -->
+                                @if (hasFee)
+                                {
+                                    <div class="hp-doctor__fee">
+
+                                        <span>
+                                            سعر الكشف
+                                        </span>
+
+                                        <strong>
+                                            @fee <small>د.ك</small>
+                                        </strong>
+
+                                    </div>
+                                }
+
+                        </div>
+
+                        <!-- Action -->
+
+                        <a class="hp-btn hp-btn--outline hp-doctor__cta"
+                           asp-controller="PatientDoctor"
+                           asp-action="Details"
+                           asp-route-id="@doctor.DoctorId"
+                           asp-route-clinicId="@doctor.ClinicId">
+
+                            @(isSearch
+                                                    ? "عرض مواعيد العيادة"
+                                                    : "عرض الطبيب")
+
+                    </a>
+
+                        </article>
+                                }
+
+                </div>
+
+                <!-- ================= PAGINATION ================= -->
+                <!-- ================= PAGINATION ================= -->
+
+                <div class="hp-doctors-pagination">
+
+                    @{
+                        ViewData["PaginationFragment"] = "doctors";
+                    }
+
+                    <partial name="_Pagination"
+                             model="doctorsPagination" />
+
+                </div>
+            }
+
+        </div>
+
+    </section>
+
+</div>
+
+<!-- ================= ALL SPECIALIZATIONS DIALOG ================= -->
+
+<dialog class="site-dialog"
+        id="specialties-dialog"
+        aria-labelledby="specialties-dialog-title">
+
+    <div class="site-dialog__heading">
+
+        <h2 id="specialties-dialog-title">
+            جميع التخصصات
+        </h2>
+
+        <button class="button button--outline button--icon"
+                type="button"
+                data-dialog-close
+                aria-label="إغلاق"
+                autofocus>
+
+            <partial name="_Icon" model='"close"' />
+
         </button>
+
     </div>
-    <ul class="specialty-grid">
-        @foreach (var specialty in DoctorSearchOptions.Specialties.Take(7))
+
+    <ul class="hp-dialog-list">
+
+        @foreach (var specialty in Model.Specializations)
         {
-            var isSelected = Model.Search.Specialty == specialty.Id;
+            var icon = FileUrl(specialty.IconUrl);
+
             <li>
-                <a class="specialty-tile @(isSelected ? "specialty-tile--selected" : null)"
-                   asp-controller="Search" asp-action="Index" asp-route-specialty="@specialty.Id"
-                   asp-route-governorate="@Model.Search.Governorate" asp-route-city="@Model.Search.City"
-                   aria-current="@(isSelected ? "true" : null)">
-                    <span class="specialty-tile__icon @(specialty.Icon == "female" ? "specialty-tile__icon--pink" : null)">
-                        <partial name="_Icon" model="@specialty.Icon" />
-                    </span>
-                    <span>@specialty.Name</span>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   asp-route-search="true"
+                   asp-route-specialtyId="@specialty.Id"
+                   asp-fragment="doctors">
+
+                    @if (icon is not null)
+                    {
+                        <img src="@icon"
+                             alt=""
+                             width="28"
+                             height="28"
+                             loading="lazy" />
+                    }
+
+                    <span>@specialty.NameAr</span>
+
                 </a>
+
             </li>
         }
-    </ul>
-</section>
 
-<section class="home-doctors container" id="doctors" aria-labelledby="doctors-title">
-    <div class="section-heading section-heading--stacked">
-        <h2 id="doctors-title" tabindex="-1"><partial name="_Icon" model='"pin"' /> أطباء بالقرب منك</h2>
-        <p>اكتشف أفضل الأطباء في منطقتك واحجز موعدك الآن</p>
-    </div>
-    <div class="doctor-grid">
-        @foreach (var doctor in Model.Doctors)
-        {
-            <partial name="_DoctorCard" model="doctor" />
-        }
-    </div>
-</section>
-
-<dialog class="site-dialog" id="specialties-dialog" aria-labelledby="specialties-dialog-title">
-    <div class="site-dialog__heading">
-        <h2 id="specialties-dialog-title">جميع التخصصات</h2>
-        <button class="button button--outline button--icon" type="button" data-dialog-close aria-label="إغلاق" autofocus><partial name="_Icon" model='"close"' /></button>
-    </div>
-    <ul class="specialties-list">
-        @foreach (var specialty in DoctorSearchOptions.Specialties)
-        {
-            <li><a asp-controller="Search" asp-action="Index" asp-route-specialty="@specialty.Id"
-                   asp-route-governorate="@Model.Search.Governorate" asp-route-city="@Model.Search.City">
-                <partial name="_Icon" model="@specialty.Icon" /> @specialty.Name
-            </a></li>
-        }
     </ul>
+
 </dialog>
 
 @section Scripts {
-    <script src="~/js/doctor-search.js" asp-append-version="true" defer></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+
+            const form = document.querySelector(".hp-search");
+            if (!form) return;
+
+            const governorate = document.getElementById("governorateId");
+            const district = document.getElementById("districtId");
+            const village = document.getElementById("villageId");
+
+            const centersUrl = '@Url.Action("GetCenters", "Doctor")';
+            const villagesUrl = '@Url.Action("GetVillages", "Doctor")';
+
+            const selectedGovernorate = form.dataset.governorate || "";
+            const selectedDistrict = form.dataset.district || "";
+            const selectedVillage = form.dataset.village || "";
+
+            let governorateVersion = 0;
+            let districtVersion = 0;
+
+            // Reset dropdown
+            function reset(select, placeholder) {
+                select.replaceChildren(new Option(placeholder, ""));
+                select.disabled = true;
+            }
+
+            // Fill dropdown
+            function fill(select, items, placeholder) {
+                select.replaceChildren(new Option(placeholder, ""));
+
+                items.forEach(item => {
+                    select.add(new Option(item.name, item.id));
+                });
+
+                select.disabled = items.length === 0;
+            }
+
+            // Fetch locations
+            async function load(url, params) {
+
+                const query = new URLSearchParams(params);
+                const requestUrl = `${url}?${query}`;
+
+                const response = await fetch(requestUrl, {
+                    credentials: "same-origin",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const contentType =
+                    response.headers.get("content-type") || "";
+
+                if (!contentType.includes("application/json")) {
+                    throw new Error(
+                        `Expected JSON but received ${contentType}. URL: ${response.url}`
+                    );
+                }
+
+                const data = await response.json();
+
+                if (!Array.isArray(data)) {
+                    throw new Error("Invalid locations response");
+                }
+
+                return data;
+            }
+
+            // Load districts by governorate
+            async function loadDistricts(governorateId, selectedId = "") {
+
+                const version = ++governorateVersion;
+                ++districtVersion;
+
+                reset(district, "اختر المركز");
+                reset(village, "اختر القرية");
+
+                if (!governorateId) return;
+
+                try {
+                    const items = await load(centersUrl, {
+                        governorateId: governorateId
+                    });
+
+                    if (version !== governorateVersion) return;
+
+                    fill(district, items, "اختر المركز");
+
+                    if (selectedId) {
+                        district.value = selectedId;
+                    }
+
+                } catch (error) {
+                    console.error("Failed to load districts", error);
+                }
+            }
+
+            // Load villages by district
+            async function loadVillages(districtId, selectedId = "") {
+
+                const version = ++districtVersion;
+
+                reset(village, "اختر القرية");
+
+                if (!districtId) return;
+
+                try {
+                    const items = await load(villagesUrl, {
+                        centerId: districtId
+                    });
+
+                    if (version !== districtVersion) return;
+
+                    fill(village, items, "اختر القرية");
+
+                    if (selectedId) {
+                        village.value = selectedId;
+                    }
+
+                } catch (error) {
+                    console.error("Failed to load villages", error);
+                }
+            }
+
+            // Governorate changed
+            governorate.addEventListener("change", async function () {
+                await loadDistricts(governorate.value);
+            });
+
+            // District changed
+            district.addEventListener("change", async function () {
+                await loadVillages(district.value);
+            });
+
+            // Restore filters after search
+            if (selectedGovernorate) {
+
+                await loadDistricts(
+                    selectedGovernorate,
+                    selectedDistrict
+                );
+
+                if (selectedDistrict) {
+                    await loadVillages(
+                        selectedDistrict,
+                        selectedVillage
+                    );
+                }
+            }
+
+        });
+    </script>
+
 }

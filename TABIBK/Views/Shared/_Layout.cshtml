@@ -18,6 +18,9 @@
     <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet"
+          href="~/css/pagination.css"
+          asp-append-version="true" />
     <link rel="stylesheet" href="~/css/navbar.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/footer.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/utilities.css" asp-append-version="true" />
@@ -45,14 +48,25 @@
     }
     <partial name="_TermsDialog" />
     <script src="~/js/main.js" asp-append-version="true" defer></script>
+    <script src="~/js/confirm.js"
+            asp-append-version="true"
+            defer></script>
     @if (isAccount)
     {
         <script src="~/js/account.js" asp-append-version="true" defer></script>
     }
     else
     {
-        <script src="~/js/navbar.js" asp-append-version="true" defer></script>
+        <script src="~/js/navbar.js"
+                asp-append-version="true"
+                defer></script>
+
+        <script src="~/js/notifications.js"
+                asp-append-version="true"
+                defer></script>
     }
     @await RenderSectionAsync("Scripts", required: false)
+    <partial name="_Toasts" />
+    <partial name="_ConfirmDialog" />
 </body>
 </html>

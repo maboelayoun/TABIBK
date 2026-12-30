@@ -1,3 +1,7 @@
+using TABIBK.Domain.Entities;
+using TABIBK.Models.Common;
+using TABIBK.Models.Doctors;
+
 namespace TABIBK.Models;
 
 public record SpecialtyOption(string Id, string Name, string Icon);
@@ -58,8 +62,52 @@ public sealed record DoctorSearchLocation(string? Specialty, string? Governorate
 
 public sealed class HomePageViewModel
 {
-    public DoctorSearchLocation Search { get; } = DoctorSearchLocation.Featured;
-    public IReadOnlyList<DoctorPreview> Doctors { get; } = DoctorDirectory.Previews;
+ 
+    public DoctorSearchLocation Search { get; init; }
+        = DoctorSearchLocation.Featured;
+
+    //public IReadOnlyList<DoctorPreview> Doctors { get; init; }
+    //    = DoctorDirectory.Previews;
+
+    //public IReadOnlyList<DoctorDto> Doctors { get; init; }
+    //    = new List<DoctorDto>();
+    public IReadOnlyList<SpecializationDto> Specializations { get; init; }
+     = new List<SpecializationDto>();
+    public List<LocationOption> Governorates { get; set; } = new();
+    public List<DoctorSearchResultDto> Doctors { get; init; }
+    = new();
+    public bool DistinctDoctors { get; init; } = false;
+    public bool IsSearching { get; init; }
+
+    public int CurrentPage { get; init; } = 1;
+
+    public int PageSize { get; init; } = 6;
+
+    public int TotalCount { get; init; }
+
+    public int TotalPages { get; init; }
+}
+
+
+public class DoctorDto
+{
+    public int Id { get; set; }
+
+    public string FullName { get; set; } = string.Empty;
+
+    public string PhoneNumber { get; set; } = string.Empty;
+
+    public string Email { get; set; } = string.Empty;
+    public string? ImageUrl { get; set; }
+    public decimal? ConsultationFee { get; set; }
+
+    public string SpecializationName { get; set; } = string.Empty;
+
+    public string City { get; set; } = string.Empty;
+
+    public bool IsActive { get; set; }
+
+    public bool IsVerified { get; set; }
 }
 
 public sealed record DoctorSearchBar(DoctorSearchLocation Location, string SubmitText);

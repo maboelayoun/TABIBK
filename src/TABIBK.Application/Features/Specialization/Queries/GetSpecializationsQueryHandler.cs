@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using TABIBK.Application.Interfaces;
@@ -24,6 +25,14 @@ public class GetSpecializationsQueryHandler
             GetSpecializationsQuery request,
             CancellationToken cancellationToken)
     {
-        return await _repository.GetAllAsync();
+
+        var specializations = await _repository.GetAllAsync();
+
+        return specializations
+            .Where(s => s.IsActive)
+            .OrderBy(s => s.NameAr).ToList();
+
+
+       // return await _repository.GetAllAsync();
     }
 }

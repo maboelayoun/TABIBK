@@ -4,7 +4,7 @@
   <PackageReference Include="MediatR" Version="15.0.0" />
   <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.0" />
   <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
-</ItemGroup><ItemGroup><ProjectReference Include="..\TABIBK.Domain\TABIBK.Domain.csproj" /></ItemGroup>
+</ItemGroup><ItemGroup><ProjectReference Include="..\..\TABIBK\TABIBK.csproj" /><ProjectReference Include="..\TABIBK.Domain\TABIBK.Domain.csproj" /></ItemGroup>
 <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
 </ItemGroup>

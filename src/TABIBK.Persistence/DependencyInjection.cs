@@ -23,10 +23,28 @@ public static class DependencyInjection
         s.AddScoped<
     ISpecializationRepository,
     SpecializationRepository>();
+        s.AddScoped<IClinicRepository, ClinicRepository>();
 
         s.AddScoped<IDoctorRequestRepository, DoctorRequestRepository>();
         s.AddScoped<IDoctorRepository, DoctorRepository>();
         s.AddScoped<IPatientRepository, PatientRepository>();
+        s.AddScoped<
+    IClinicWorkingPeriodRepository,
+    ClinicWorkingPeriodRepository>();
+        s.AddScoped<
+    IGovernorateRepository,
+    GovernorateRepository>();
+        s.AddScoped<ICenterRepository, CenterRepository>();
+        s.AddScoped<IVillageRepository, VillageRepository>();
+        s.AddScoped<
+    IAppointmentRepository,
+    AppointmentRepository>();
+        s.AddScoped<
+    INotificationRepository,
+    NotificationRepository>();
+        s.AddScoped<
+    IUserProfileRepository,
+    UserProfileRepository>();
         return s;
     }
 }

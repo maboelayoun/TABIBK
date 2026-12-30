@@ -2,6 +2,7 @@
 @model TABIBK.Models.Common.IPagedInfo
 @{
     var request = ViewContext.HttpContext.Request;
+    var fragment = ViewData["PaginationFragment"] as string;
 
     // يبني الرابط ويحافظ على باقي الـ query string (بحث، فلتر...)
     string Link(int page, int? size = null)
@@ -12,7 +13,11 @@
             .ToList();
         pairs.Add($"pageSize={size ?? Model.PageSize}");
         pairs.Add($"page={page}");
-        return $"{request.Path}?{string.Join("&", pairs)}";
+        var url = $"{request.Path}?{string.Join("&", pairs)}";
+
+        return string.IsNullOrWhiteSpace(fragment)
+            ? url
+            : $"{url}#{Uri.EscapeDataString(fragment)}";
     }
 
     // الأرقام الظاهرة: الأولى والأخيرة والحالية ±2 (والباقي نقط ...)

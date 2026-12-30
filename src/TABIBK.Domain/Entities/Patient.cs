@@ -14,4 +14,5 @@ public class Patient : BaseEntity
     public string? Gender { get; set; }
 
     public string? MobileNumber { get; set; }
+    public bool IsAccountOwner { get; set; }
 }

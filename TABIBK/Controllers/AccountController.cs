@@ -2,10 +2,13 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
+using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text.Json;
 using TABIBK.Extensions;
 using TABIBK.Models;
+using TABIBK.Models.Account;
 using TABIBK.Models.Responses;
 using TABIBK.Models.ViewModels;
 using YourProject.Models.ApiResponses;
@@ -19,14 +22,20 @@ public class AccountController : Controller
         _httpClient = httpClientFactory.CreateClient("Api");
     }
 
-   
-    
+
+
     [HttpGet]
-    public IActionResult Register() => View(new RegisterViewModel());
+    public IActionResult Register(string? returnUrl = null)
+    {
+        ViewData["ReturnUrl"] = returnUrl;
+        return View(new RegisterViewModel());
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(RegisterViewModel model)
+    public async Task<IActionResult> Register(
+    RegisterViewModel model,
+    string? returnUrl = null)
     {
         if (!ModelState.IsValid)
             return View(model);
@@ -53,21 +62,28 @@ public class AccountController : Controller
 
         TempData["Success"] = "تم إنشاء الحساب بنجاح، يمكنك تسجيل الدخول الآن";
         TempData["PhoneNumber"] = model.PhoneNumber;
-        return RedirectToAction(nameof(VerifyOtp));
+        return RedirectToAction(nameof(VerifyOtp), new
+        {
+            returnUrl
+        }
+       );
     }
 
     [HttpGet]
-    public IActionResult VerifyOtp()
+    public IActionResult VerifyOtp(string? returnUrl = null)
     {
         var phone = TempData["PhoneNumber"] as string;
         if (string.IsNullOrEmpty(phone))
             return RedirectToAction(nameof(Register));
-
+        ViewData["ReturnUrl"] = returnUrl;
         return View(new VerifyOtpViewModel { PhoneNumber = phone });
     }
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> VerifyOtp(VerifyOtpViewModel model)
+    // public async Task<IActionResult> VerifyOtp(VerifyOtpViewModel model)
+    public async Task<IActionResult> VerifyOtp(
+    VerifyOtpViewModel model,
+    string? returnUrl = null)
     {
         if (!ModelState.IsValid)
             return View(model);
@@ -83,10 +99,9 @@ public class AccountController : Controller
             ModelState.AddModelError(string.Empty, "الكود غير صحيح أو منتهي");
             return View(model);
         }
-        
+
         //var result = await response.Content.ReadFromJsonAsync<LoginResponse>();
         var raw = await response.Content.ReadAsStringAsync();
-        Console.WriteLine(raw);   // أو شوفه بالـ breakpoint
         var result = JsonSerializer.Deserialize<LoginResponse>(raw,
             new JsonSerializerOptions(JsonSerializerDefaults.Web));
 
@@ -97,16 +112,29 @@ public class AccountController : Controller
         }
 
         await SignInUserAsync(result, model.PhoneNumber);
+        if (!string.IsNullOrWhiteSpace(returnUrl) &&
+             Url.IsLocalUrl(returnUrl))
+        {
+            return LocalRedirect(returnUrl);
+        }
+
+      
         return RedirectToAction("Index", "Home");
     }
- 
+
     [HttpGet]
-    public IActionResult Login()
+    [AllowAnonymous]
+    public IActionResult Login(string? returnUrl = null)
     {
+        ViewData["ReturnUrl"] = returnUrl;
         return View();
     }
+
     [HttpPost]
-    public async Task<IActionResult> Login(LoginViewModel model)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Login(
+LoginViewModel model,
+string? returnUrl = null)
     {
         if (!ModelState.IsValid)
             return View(model);
@@ -147,6 +175,13 @@ public class AccountController : Controller
         //return RedirectToAction("Index", "Home");
         // return RedirectToAction("Index", "Admin");
         this.ToastAdded("تم تسجيل الدخول   بنجاح");
+        if (!string.IsNullOrWhiteSpace(returnUrl) &&
+            Url.IsLocalUrl(returnUrl))
+        {
+            return LocalRedirect(returnUrl);
+        }
+
+
         switch (result.Role)
         {
             case 1: // Admin
@@ -175,11 +210,21 @@ public class AccountController : Controller
 
     private async Task SignInUserAsync(LoginResponse result, string phoneNumber)
     {
+
+        var roleName = result.Role switch
+        {
+            1 => "Admin",
+            2 => "Doctor",
+            3 => "Patient",
+            _ => throw new Exception("Invalid user role")
+        };
         var claims = new List<Claim>
     {
         new(ClaimTypes.Name, result.FullName),
         new(ClaimTypes.MobilePhone, phoneNumber),
-        new(ClaimTypes.Role, result.Role.ToString())
+       // new(ClaimTypes.Role, result.Role.ToString()),
+        new(ClaimTypes.Role, roleName),
+        new(ClaimTypes.NameIdentifier, result.UserId.ToString())
     };
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -202,8 +247,8 @@ public class AccountController : Controller
     }
 
     [HttpPost]
-   //[Authorize]
-   // [ValidateAntiForgeryToken]
+    //[Authorize]
+    // [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(
@@ -211,4 +256,84 @@ public class AccountController : Controller
 
         return RedirectToAction("Index", "Home");
     }
+
+    [HttpGet]
+    [Authorize]
+    public IActionResult ChangePassword()
+    {
+        return View(new ChangePasswordViewModel());
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword(
+    ChangePasswordViewModel model,
+    CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var token = await HttpContext.GetTokenAsync("access_token");
+
+        if (string.IsNullOrWhiteSpace(token))
+            return Challenge();
+
+        var body = new
+        {
+            model.CurrentPassword,
+            model.NewPassword
+        };
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Put,
+            "api/Auth/change-password");
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+
+        request.Content = JsonContent.Create(body);
+
+        try
+        {
+            using var response = await _httpClient.SendAsync(
+                request,
+                cancellationToken);
+
+            if (response.IsSuccessStatusCode)
+            {
+                this.ToastAdded("تم تغيير كلمة المرور بنجاح.");
+
+                return RedirectToAction(
+                    nameof(ChangePassword));
+            }
+
+            if (response.StatusCode == HttpStatusCode.BadRequest)
+            {
+                this.ToastError(
+                    "كلمة المرور الحالية غير صحيحة أو البيانات غير صالحة.");
+            }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                this.ToastError(
+                    "انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى.");
+            }
+            else
+            {
+                this.ToastError(
+                    "تعذر تغيير كلمة المرور، يرجى المحاولة مرة أخرى.");
+            }
+        }
+        catch (HttpRequestException)
+        {
+            this.ToastError(
+                "تعذر الاتصال بالخادم، يرجى المحاولة مرة أخرى.");
+        }
+
+        // Never repopulate password fields after failure.
+        ModelState.Clear();
+
+        return View(new ChangePasswordViewModel());
+    }
+
 }
